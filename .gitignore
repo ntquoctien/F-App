@@ -1,0 +1,7 @@
+artifacts/
+dist/
+.vs/
+**/bin/
+**/obj/
+*.user
+tests/Fixtures/PortableParity/actual~/

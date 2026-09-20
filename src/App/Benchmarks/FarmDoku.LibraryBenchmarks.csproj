@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><AssemblyName>FarmDoku.LibraryBenchmarks</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Application/FarmDoku.Generator.Application.csproj" />
+    <ProjectReference Include="../Documents/FarmDoku.Generator.Documents.csproj" />
+    <ProjectReference Include="../../Core/MeowDoku.Core.csproj" />
+  </ItemGroup>
+</Project>

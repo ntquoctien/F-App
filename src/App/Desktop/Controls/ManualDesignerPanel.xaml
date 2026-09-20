@@ -1,0 +1,180 @@
+<UserControl x:Class="FarmDoku.Generator.Desktop.Controls.ManualDesignerPanel"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:local="using:FarmDoku.Generator.Desktop.Controls"
+ IsTabStop="True" KeyDown="PanelKeyDown">
+ <UserControl.Resources>
+  <Style x:Key="ToolbarChoiceStyle" TargetType="RadioButton">
+   <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="34"/><Setter Property="FontSize" Value="12"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border x:Name="ChoiceBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6">
+     <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="CheckStates">
+      <VisualState x:Name="Unchecked"/><VisualState x:Name="Checked"><VisualState.Setters><Setter Target="ChoiceBorder.Background" Value="{ThemeResource AccentFillColorSecondaryBrush}"/><Setter Target="ChoiceBorder.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}"/></VisualState.Setters></VisualState>
+     </VisualStateGroup></VisualStateManager.VisualStateGroups>
+     <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"/>
+    </Border>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ValidationIssueItemStyle" TargetType="ListViewItem">
+   <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="0,2"/>
+ </Style>
+ </UserControl.Resources>
+ <Grid x:Name="EditorRoot" Padding="4,0,4,8" RowSpacing="8">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+ <VisualStateManager.VisualStateGroups>
+  <VisualStateGroup x:Name="ResponsiveStates">
+   <VisualState x:Name="Wide"><VisualState.Setters>
+    <Setter Target="HeaderNameColumn.Width" Value="Auto"/><Setter Target="HeaderCounters.(Grid.Row)" Value="0"/><Setter Target="HeaderCounters.(Grid.Column)" Value="1"/><Setter Target="HeaderCounters.(Grid.ColumnSpan)" Value="1"/>
+    <Setter Target="BoardHost.(Grid.Row)" Value="1"/><Setter Target="BoardHost.(Grid.Column)" Value="0"/><Setter Target="BoardHost.(Grid.ColumnSpan)" Value="1"/>
+    <Setter Target="InspectorHost.(Grid.Row)" Value="1"/><Setter Target="InspectorHost.(Grid.Column)" Value="1"/><Setter Target="InspectorHost.(Grid.ColumnSpan)" Value="1"/><Setter Target="InspectorHost.Width" Value="300"/><Setter Target="InspectorHost.MaxHeight" Value="Infinity"/><Setter Target="InspectorColumn.Width" Value="Auto"/><Setter Target="InspectorRow.Height" Value="0"/>
+    <Setter Target="ToolToolbar.(Grid.Row)" Value="0"/><Setter Target="ToolToolbar.(Grid.Column)" Value="1"/><Setter Target="ToolToolbar.(Grid.ColumnSpan)" Value="1"/><Setter Target="ReplaceTool.Visibility" Value="Visible"/><Setter Target="ClearMenuButton.Visibility" Value="Visible"/><Setter Target="CompactMoreButton.Visibility" Value="Collapsed"/>
+   </VisualState.Setters></VisualState>
+   <VisualState x:Name="Medium"><VisualState.Setters>
+    <Setter Target="HeaderNameColumn.Width" Value="Auto"/><Setter Target="HeaderCounters.(Grid.Row)" Value="1"/><Setter Target="HeaderCounters.(Grid.Column)" Value="0"/><Setter Target="HeaderCounters.(Grid.ColumnSpan)" Value="3"/>
+    <Setter Target="BoardHost.(Grid.Row)" Value="1"/><Setter Target="BoardHost.(Grid.Column)" Value="0"/><Setter Target="BoardHost.(Grid.ColumnSpan)" Value="1"/>
+    <Setter Target="InspectorHost.(Grid.Row)" Value="1"/><Setter Target="InspectorHost.(Grid.Column)" Value="1"/><Setter Target="InspectorHost.(Grid.ColumnSpan)" Value="1"/><Setter Target="InspectorHost.Width" Value="260"/><Setter Target="InspectorHost.MaxHeight" Value="Infinity"/><Setter Target="InspectorColumn.Width" Value="Auto"/><Setter Target="InspectorRow.Height" Value="0"/>
+    <Setter Target="ToolToolbar.(Grid.Row)" Value="0"/><Setter Target="ToolToolbar.(Grid.Column)" Value="1"/><Setter Target="ToolToolbar.(Grid.ColumnSpan)" Value="1"/><Setter Target="ReplaceTool.Visibility" Value="Visible"/><Setter Target="ClearMenuButton.Visibility" Value="Visible"/><Setter Target="CompactMoreButton.Visibility" Value="Collapsed"/>
+   </VisualState.Setters></VisualState>
+   <VisualState x:Name="Compact"><VisualState.Setters>
+    <Setter Target="HeaderNameColumn.Width" Value="Auto"/><Setter Target="HeaderCounters.(Grid.Row)" Value="1"/><Setter Target="HeaderCounters.(Grid.Column)" Value="0"/><Setter Target="HeaderCounters.(Grid.ColumnSpan)" Value="3"/>
+    <Setter Target="BoardHost.(Grid.Row)" Value="1"/><Setter Target="BoardHost.(Grid.Column)" Value="0"/><Setter Target="BoardHost.(Grid.ColumnSpan)" Value="2"/>
+    <Setter Target="InspectorHost.(Grid.Row)" Value="2"/><Setter Target="InspectorHost.(Grid.Column)" Value="0"/><Setter Target="InspectorHost.(Grid.ColumnSpan)" Value="2"/><Setter Target="InspectorHost.Width" Value="Auto"/><Setter Target="InspectorHost.MaxHeight" Value="220"/><Setter Target="InspectorColumn.Width" Value="0"/><Setter Target="InspectorRow.Height" Value="Auto"/>
+    <Setter Target="ToolToolbar.(Grid.Row)" Value="1"/><Setter Target="ToolToolbar.(Grid.Column)" Value="0"/><Setter Target="ToolToolbar.(Grid.ColumnSpan)" Value="2"/><Setter Target="ReplaceTool.Visibility" Value="Collapsed"/><Setter Target="ClearMenuButton.Visibility" Value="Collapsed"/><Setter Target="CompactMoreButton.Visibility" Value="Visible"/>
+    <Setter Target="UndoText.Visibility" Value="Collapsed"/><Setter Target="RedoText.Visibility" Value="Collapsed"/><Setter Target="FitText.Visibility" Value="Collapsed"/>
+   </VisualState.Setters></VisualState>
+  </VisualStateGroup>
+ </VisualStateManager.VisualStateGroups>
+  <StackPanel Grid.Row="0" Spacing="6">
+  <Grid x:Name="HeaderGrid" ColumnSpacing="12" RowSpacing="4">
+   <Grid.ColumnDefinitions><ColumnDefinition x:Name="HeaderNameColumn" Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <StackPanel x:Name="HeaderFields" Orientation="Horizontal" Spacing="8">
+    <TextBox x:Name="LevelName" Width="260" Header="Level Name" LostFocus="NameCommitted"/>
+    <NumberBox x:Name="ResizeTarget" Width="100" Header="Board Size" Minimum="5" Maximum="10" SmallChange="1" SpinButtonPlacementMode="Compact" ValidationMode="Disabled" ValueChanged="ResizeTargetChanged" AutomationProperties.Name="Proposed Board Size"/>
+    <TextBlock x:Name="TargetBoardDimensions" VerticalAlignment="Center" FontWeight="SemiBold" MinWidth="48"/>
+    <Button x:Name="HeaderResizeButton" Content="Resize" Click="BeginResize" VerticalAlignment="Bottom" IsEnabled="False" ToolTipService.ToolTip="Preview and apply Board resize"/>
+   </StackPanel>
+   <StackPanel x:Name="HeaderCounters" Grid.Column="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <TextBlock x:Name="BoardCounter"/><TextBlock x:Name="RegionCounter"/><TextBlock x:Name="XCounter"/><TextBlock x:Name="ClueCounter"/>
+   </StackPanel>
+   <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+    <Border x:Name="DirtyBadge" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="10,5"><StackPanel Orientation="Horizontal" Spacing="5"><SymbolIcon x:Name="DirtyIcon" Symbol="Edit"/><TextBlock x:Name="DirtyText" Text="Unsaved"/></StackPanel></Border>
+    <Button Click="NewLevel" ToolTipService.ToolTip="Create a new manual level"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Add"/><TextBlock Text="New"/></StackPanel></Button>
+   </StackPanel>
+  </Grid>
+  </StackPanel>
+  <ScrollViewer x:Name="WorkspaceScroller" Grid.Row="1" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+  <Grid x:Name="WorkspaceGrid" RowSpacing="8" MinHeight="300">
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <StackPanel x:Name="InspectorTabs" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+    <Button Content="Palette" Tag="Palette" Click="ManualSectionChanged"/>
+    <Button Content="Validation" Tag="Validation" Click="ManualSectionChanged"/>
+    <Button Content="Display" Tag="Display" Click="ManualSectionChanged"/>
+    <Button Content="Close" Tag="Closed" Click="ManualSectionChanged"/>
+   </StackPanel>
+   <Grid Grid.Row="1" ColumnSpacing="12" RowSpacing="8">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition x:Name="InspectorColumn" Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition x:Name="BoardRow" Height="*"/><RowDefinition x:Name="InspectorRow" Height="0"/></Grid.RowDefinitions>
+   <Border x:Name="ToolsPane" Grid.ColumnSpan="2" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,1" Padding="0,6">
+    <ToolTipService.ToolTip><ToolTip x:Name="ToolHint" Content="Paint cells to create contiguous Regions."/></ToolTipService.ToolTip>
+    <Grid x:Name="EditorToolbarGrid" ColumnSpacing="14" RowSpacing="6">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+     <StackPanel x:Name="ModeToolbar" Orientation="Horizontal" Spacing="4">
+      <TextBlock Text="Mode:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="RegionMode" Tag="Regions" GroupName="ManualLayer" IsChecked="True" Checked="LayerChanged" ToolTipService.ToolTip="Edit Region assignments (1)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="AllApps"/><TextBlock Text="Region"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="XMode" Tag="XAnswers" GroupName="ManualLayer" Checked="LayerChanged" ToolTipService.ToolTip="Edit X Answers (2)"><StackPanel Orientation="Horizontal" Spacing="6"><TextBlock Text="X" FontWeight="SemiBold"/><TextBlock Text="X Answer"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="ClueMode" Tag="ClueX" GroupName="ManualLayer" Checked="LayerChanged" ToolTipService.ToolTip="Edit visible Clue X cells (3)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="View"/><TextBlock Text="Clue X"/></StackPanel></RadioButton>
+     </StackPanel>
+     <StackPanel x:Name="ToolToolbar" Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Left">
+      <TextBlock Text="Tool:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="BrushTool" Tag="Brush" GroupName="ManualTool" IsChecked="True" Checked="ToolChanged" ToolTipService.ToolTip="Brush (B): paint cells; one drag is one Undo action"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE76D;" FontSize="16"/><TextBlock Text="Brush"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="FillTool" Tag="Fill" GroupName="ManualTool" Checked="ToolChanged" ToolTipService.ToolTip="Fill (F): flood fill connected cells"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xED67;" FontSize="16"/><TextBlock Text="Fill"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="PickerTool" Tag="Picker" GroupName="ManualTool" Checked="ToolChanged" ToolTipService.ToolTip="Picker (I): pick Region ID from a cell"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xEF3C;" FontSize="16"/><TextBlock Text="Picker"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="EraserTool" Tag="Eraser" GroupName="ManualTool" Checked="ToolChanged" ToolTipService.ToolTip="Eraser (E): erase Region assignments"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xE75C;" FontSize="16"/><TextBlock Text="Eraser"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="RectangleTool" Tag="Rectangle" GroupName="ManualTool" Checked="ToolChanged" ToolTipService.ToolTip="Rectangle (R): drag a rectangle and paint it"><StackPanel Orientation="Horizontal" Spacing="6"><FontIcon FontFamily="{StaticResource SymbolThemeFontFamily}" Glyph="&#xF407;" FontSize="16"/><TextBlock Text="Rectangle"/></StackPanel></RadioButton>
+      <RadioButton Style="{StaticResource ToolbarChoiceStyle}" x:Name="ReplaceTool" Tag="ReplaceRegion" GroupName="ManualTool" Checked="ToolChanged" ToolTipService.ToolTip="Replace the clicked Region with the selected Region ID"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Switch"/><TextBlock Text="Replace"/></StackPanel></RadioButton>
+      <Button x:Name="ClearMenuButton" ToolTipService.ToolTip="Clear a Manual Designer layer"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Clear"/><TextBlock Text="Clear"/></StackPanel><Button.Flyout><MenuFlyout><MenuFlyoutItem Text="Clear Regions" Click="ClearRegions"/><MenuFlyoutItem Text="Clear X Answers" Click="ClearX"/><MenuFlyoutItem Text="Clear Clue X" Click="ClearClue"/></MenuFlyout></Button.Flyout></Button>
+      <Button x:Name="CompactMoreButton" Visibility="Collapsed" AutomationProperties.Name="More Manual Designer tools" ToolTipService.ToolTip="Replace Region and clear actions"><Grid><SymbolIcon Symbol="More"/><Border x:Name="CompactReplaceIndicator" Width="6" Height="6" CornerRadius="3" Background="{ThemeResource AccentFillColorDefaultBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed"/></Grid><Button.Flyout><MenuFlyout><MenuFlyoutItem Text="Replace Region" Click="SelectReplaceTool"><MenuFlyoutItem.Icon><SymbolIcon Symbol="Switch"/></MenuFlyoutItem.Icon></MenuFlyoutItem><MenuFlyoutSeparator/><MenuFlyoutItem Text="Clear Regions" Click="ClearRegions"/><MenuFlyoutItem Text="Clear X Answers" Click="ClearX"/><MenuFlyoutItem Text="Clear Clue X" Click="ClearClue"/></MenuFlyout></Button.Flyout></Button>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <Border x:Name="BoardHost" Grid.Row="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="6" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+    <ScrollViewer x:Name="BoardScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollMode="Enabled" ZoomMode="Disabled" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+     <local:ManualBoardEditor x:Name="BoardEditor" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </ScrollViewer>
+   </Border>
+   <Border x:Name="InspectorHost" Grid.Row="1" Grid.Column="1" Width="300" MinWidth="260" MaxWidth="320" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+    <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="InspectorTitle" Text="Palette" Style="{ThemeResource SubtitleTextBlockStyle}"/><Button x:Name="InspectorCloseButton" Grid.Column="1" Content="×" Tag="Closed" Click="ManualSectionChanged" AutomationProperties.Name="Close Inspector" Padding="8,2"/></Grid>
+    <ScrollViewer x:Name="PalettePane" Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Spacing="12" Padding="0,4,0,4">
+     <TextBlock Text="Regions" FontWeight="SemiBold"/><Grid x:Name="RegionPaletteGrid" ColumnSpacing="8" RowSpacing="8"/>
+     <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+     <TextBlock Text="Default Colors" FontWeight="SemiBold"/><Grid x:Name="DefaultPalette" ColumnSpacing="6" RowSpacing="6"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions></Grid>
+     <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+     <TextBlock Text="Custom Colors" FontWeight="SemiBold"/><Grid x:Name="CustomPalettePanel" ColumnSpacing="6" RowSpacing="6"/>
+     <Button x:Name="CustomColorButton" Click="OpenCustomColor" HorizontalAlignment="Stretch"><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Add"/><TextBlock Text="Custom Color…"/></StackPanel></Button>
+     <Border x:Name="SelectedRegionCard" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,2,0,2">
+      <StackPanel Spacing="8">
+       <TextBlock Text="Selected Region" FontWeight="SemiBold"/>
+       <Grid ColumnSpacing="9"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border x:Name="SelectedColor" Width="38" Height="38" CornerRadius="5" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1"/>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock x:Name="SelectedRegion" FontWeight="SemiBold"/><TextBlock x:Name="SelectedHex" Opacity=".72"/></StackPanel>
+        <Button x:Name="EditSelectedColorButton" Grid.Column="2" Content="Edit Color…" Click="OpenCustomColor" VerticalAlignment="Center"/>
+       </Grid>
+      </StackPanel>
+     </Border>
+     </StackPanel></ScrollViewer>
+     <ScrollViewer x:Name="DisplayPane" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel Spacing="10" Padding="0,4,0,4">
+      <TextBlock Text="Board Appearance" Style="{ThemeResource SubtitleTextBlockStyle}"/>
+      <TextBlock Text="Visual aids for this editing session." Opacity=".72" TextWrapping="Wrap"/>
+      <ToggleSwitch x:Name="ShowColors" Header="Show Region Colors" IsOn="True" Toggled="DisplayChanged"/>
+      <ToggleSwitch x:Name="ShowRegionIds" Header="Show Region IDs" Toggled="DisplayChanged"/>
+      <ToggleSwitch x:Name="ShowX" Header="Show X" IsOn="True" Toggled="DisplayChanged"/>
+      <ToggleSwitch x:Name="ShowClue" Header="Show Clue X" IsOn="True" Toggled="DisplayChanged"/>
+      <ToggleSwitch x:Name="ShowGrid" Header="Show Grid" IsOn="True" Toggled="DisplayChanged"/>
+      <ToggleSwitch x:Name="ShowValidation" Header="Show Validation Highlight" IsOn="True" Toggled="DisplayChanged"/>
+      <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+      <TextBlock Text="Hover Details" FontWeight="SemiBold"/>
+      <TextBlock x:Name="HoverInfo" Text="Hover a cell for row, column and layer details." TextWrapping="Wrap" Opacity=".72"/>
+     </StackPanel></ScrollViewer>
+      <ScrollViewer x:Name="ValidationPane" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto"><StackPanel Spacing="12" Padding="0,4,0,4">
+       <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Text="Live Validation" Style="{ThemeResource SubtitleTextBlockStyle}"/><TextBlock Text="Checks run automatically as you edit." Opacity=".72" TextWrapping="Wrap"/></StackPanel>
+        <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="9,4" VerticalAlignment="Top"><TextBlock x:Name="LiveValidationCount"/></Border>
+       </Grid>
+       <InfoBar x:Name="LiveValidationEmpty" IsOpen="False" IsClosable="False" Severity="Success" Title="Live Validation passed" Message="No live validation issues."/>
+       <ListView x:Name="ValidationList" SelectionChanged="ValidationSelected" ItemContainerStyle="{StaticResource ValidationIssueItemStyle}" SelectionMode="Single"/>
+       <Border Height="1" Background="{ThemeResource CardStrokeColorDefaultBrush}"/>
+       <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel><TextBlock Text="Full Check" Style="{ThemeResource SubtitleTextBlockStyle}"/><TextBlock Text="Runs complete solver validation." Opacity=".72" TextWrapping="Wrap"/></StackPanel>
+        <Border Grid.Column="1" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="12" Padding="9,4" VerticalAlignment="Top"><TextBlock x:Name="FullCheckCount"/></Border>
+       </Grid>
+       <InfoBar x:Name="FullCheckState" IsOpen="True" IsClosable="False"/>
+       <ListView x:Name="FullCheckList" SelectionChanged="ValidationSelected" ItemContainerStyle="{StaticResource ValidationIssueItemStyle}" SelectionMode="Single"/>
+       <Button x:Name="RunFullCheckButton" Click="CheckLevel" HorizontalAlignment="Stretch" Style="{ThemeResource AccentButtonStyle}"><StackPanel Orientation="Horizontal" Spacing="7"><SymbolIcon Symbol="Play"/><TextBlock Text="Run Full Check"/></StackPanel></Button>
+      </StackPanel></ScrollViewer>
+    </Grid>
+   </Border>
+   </Grid>
+  </Grid>
+  </ScrollViewer>
+  <ScrollViewer x:Name="BottomCommandScroller" Grid.Row="2" HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
+   <Grid x:Name="BottomCommandBar" ColumnSpacing="8">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Button x:Name="UndoButton" Click="Undo" ToolTipService.ToolTip="Undo (Ctrl+Z)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Undo"/><TextBlock x:Name="UndoText" Text="Undo"/></StackPanel></Button>
+   <Button x:Name="RedoButton" Grid.Column="1" Click="Redo" ToolTipService.ToolTip="Redo (Ctrl+Y)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Redo"/><TextBlock x:Name="RedoText" Text="Redo"/></StackPanel></Button>
+   <Button Grid.Column="2" Click="Fit" ToolTipService.ToolTip="Fit board (0)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="FullScreen"/><TextBlock x:Name="FitText" Text="Fit to View"/></StackPanel></Button>
+   <Button x:Name="ZoomInButton" Grid.Column="3" Click="ZoomIn" ToolTipService.ToolTip="Zoom in (+)" AutomationProperties.Name="Zoom in"><SymbolIcon Symbol="ZoomIn"/></Button>
+   <Button x:Name="ZoomOutButton" Grid.Column="4" Click="ZoomOut" ToolTipService.ToolTip="Zoom out (-)" AutomationProperties.Name="Zoom out"><SymbolIcon Symbol="ZoomOut"/></Button>
+   <TextBlock x:Name="ZoomText" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Button x:Name="ValidationSummaryButton" Grid.Column="6" Tag="Validation" Click="ManualSectionChanged" ToolTipService.ToolTip="Open Validation Inspector"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Important"/><TextBlock x:Name="ValidationSummaryText"/></StackPanel></Button>
+    <Button x:Name="CheckButton" Grid.Column="7" Click="CheckLevel" ToolTipService.ToolTip="Check Level" AutomationProperties.Name="Check Level"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Find"/><TextBlock Text="Check Level"/></StackPanel></Button>
+    <Button x:Name="SaveButton" Grid.Column="8" Click="SaveLevel" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="Save" AutomationProperties.Name="Save"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save"/></StackPanel></Button>
+  </Grid>
+  </ScrollViewer>
+  <InfoBar x:Name="EditorMessage" Grid.RowSpan="3" Width="440" MaxWidth="440" Margin="0,4,4,0"
+           HorizontalAlignment="Right" VerticalAlignment="Top" IsOpen="False" IsClosable="True"
+           Canvas.ZIndex="100" AutomationProperties.Name="Manual Designer status"/>
+ </Grid>
+</UserControl>

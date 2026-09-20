@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net8.0": {
+      "farmdoku.generator.application": {
+        "type": "Project",
+        "dependencies": {
+          "FarmDoku.Generator.Documents": "[1.0.0, )",
+          "MeowDoku.Core": "[1.0.0, )"
+        }
+      },
+      "farmdoku.generator.documents": {
+        "type": "Project",
+        "dependencies": {
+          "MeowDoku.Core": "[1.0.0, )"
+        }
+      },
+      "meowdoku.core": {
+        "type": "Project"
+      }
+    }
+  }
+}

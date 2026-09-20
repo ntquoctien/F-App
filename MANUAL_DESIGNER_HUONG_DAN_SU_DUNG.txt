@@ -1,0 +1,156 @@
+HƯỚNG DẪN CHỨC NĂNG MANUAL DESIGNER
+===================================
+
+Manual Designer dùng để tạo và chỉnh sửa thủ công một level FarmDoku. Board
+là vùng làm việc chính; các công cụ, Palette, Validation và Display là các
+phần hỗ trợ.
+
+1. TẠO LEVEL MỚI
+----------------
+- Nhấn New để mở hộp thoại tạo level.
+- Nhập Level Name.
+- Nhập Board Size là số nguyên N, trong phạm vi 5 đến 10.
+- Hệ thống hiển thị trước Board N×N, số Region cần có là N và số X Answer
+  cần có là N.
+- Xác nhận để tạo một bản nháp level mới.
+- Nếu bản nháp hiện tại chưa lưu, ứng dụng hỏi Save, Discard hoặc Cancel;
+  dữ liệu không bị tự động bỏ đi.
+
+2. THÔNG TIN LEVEL VÀ KÍCH THƯỚC BOARD
+--------------------------------------
+- Header hiển thị tên level, trạng thái Saved/Unsaved, Board Size, kích
+  thước N×N, số Region, số X và số Clue X.
+- Có thể đổi tên level trong lúc chỉnh sửa.
+- Board Size NumberBox là kích thước đề xuất, không tự đổi Board hiện tại.
+- Khi số đề xuất khác kích thước Board hiện tại, nút Resize được bật.
+- Khi hai giá trị bằng nhau, nút Resize bị tắt.
+- Nhấn Resize mới mở Resize Preview. Board chỉ thay đổi khi xác nhận Apply
+  Resize thành công.
+- Tăng kích thước giữ nội dung hiện có ở góc trên-trái; hàng và cột mới ở
+  bên phải/dưới cùng là ô chưa gán Region.
+- Giảm kích thước hiển thị số ô, Region, X Answer và Clue X bị ảnh hưởng
+  trước khi xác nhận. Undo có thể khôi phục lại đúng Board trước khi resize.
+
+3. MODE: DỮ LIỆU ĐANG CHỈNH
+---------------------------
+- Region: gán hoặc chỉnh vùng màu của các ô. X và Clue X vẫn hiển thị nhưng
+  không bị sửa bởi thao tác Region.
+- X Answer: nhấn ô để thêm hoặc bỏ X đáp án. Nếu xóa một X đang là Clue X,
+  Clue X tại ô đó cũng bị xóa.
+- Clue X: chỉ có thể bật/tắt Clue X trên ô đã có X Answer. Clue X luôn là
+  một phần của X Answer.
+
+4. TOOL: CÔNG CỤ CHỈNH BOARD
+----------------------------
+- Brush (B): nhấn hoặc kéo để tô các ô bằng Region đang chọn. Một nét kéo
+  là một thao tác Undo.
+- Fill (F): tô toàn bộ vùng liên thông có cùng Region ID với ô được chọn.
+- Picker (I): lấy Region của ô được nhấn làm Region đang chọn trong Palette.
+- Eraser (E): nhấn hoặc kéo để xóa gán Region, đưa ô về Unassigned.
+- Rectangle (R): kéo từ ô đầu đến ô cuối để tô một hình chữ nhật bằng Region
+  đang chọn. Mỗi hình chữ nhật là một thao tác Undo.
+- Replace: nhấn một Region để thay tất cả ô thuộc Region đó bằng Region đang
+  chọn. Thay thế theo Region ID, không theo màu.
+- Ở cửa sổ hẹp, Replace và các thao tác Clear có thể nằm trong nút More.
+- Clear Regions, Clear X Answers và Clear Clue X xóa lớp dữ liệu tương ứng;
+  chỉ dùng khi thực sự muốn bỏ dữ liệu của lớp đó.
+
+5. THAO TÁC BOARD
+-----------------
+- Nhấn ô hoặc kéo chuột để áp dụng Mode và Tool đang chọn.
+- Có thể dùng bàn phím để di chuyển ô đang focus; Enter hoặc Space áp dụng
+  hành động phù hợp.
+- Board hỗ trợ Fit to View để vừa vùng làm việc, Zoom In và Zoom Out.
+- Khi thay đổi kích thước cửa sổ, Board giữ dạng vuông và ưu tiên diện tích
+  khả dụng lớn nhất.
+
+6. INSPECTOR
+------------
+Inspector có ba tab. Chỉ một tab được hiển thị tại một thời điểm.
+
+Palette
+- Chọn Region đang hoạt động từ danh sách Region.
+- Chọn màu mặc định hoặc màu tùy chỉnh cho Region.
+- Xem Region đang chọn và mã màu của nó.
+- Thêm, dùng lại hoặc xóa Custom Color; màu trùng không được tạo thêm.
+- Màu chỉ là hiển thị: đổi màu không đổi Region ID hay luật chơi.
+
+Validation
+- Live Validation tự chạy sau khi chỉnh sửa và hiển thị Error/Warning.
+- Nhấn một issue để focus và highlight ô hoặc Region liên quan khi hệ thống
+  xác định được vị trí.
+- Check Level chạy Full Check bằng solver hiện có để kiểm tra cấu trúc,
+  nghiệm và tính duy nhất của level.
+
+Display
+- Bật/tắt Show Region Colors.
+- Bật/tắt Show Region IDs.
+- Bật/tắt Show X.
+- Bật/tắt Show Clue X.
+- Bật/tắt Show Grid.
+- Bật/tắt Show Validation Highlight.
+
+Trên màn hình Wide, Inspector nằm bên phải Board. Trên màn hình nhỏ,
+Inspector được thu gọn hoặc xếp dưới Board; Inspector không che Board.
+
+7. VALIDATION VÀ FULL CHECK
+---------------------------
+Live Validation kiểm tra các lỗi chỉnh sửa phổ biến, gồm:
+- Ô chưa thuộc Region.
+- Số Region ít hơn hoặc nhiều hơn N.
+- Số X Answer ít hơn hoặc nhiều hơn N.
+- Hai X cùng hàng, cùng cột hoặc cùng Region.
+- Region bị tách rời.
+- Clue X không có X Answer tại cùng ô.
+
+Full Check kiểm tra sâu bằng solver:
+- 0 nghiệm hợp lệ: Error, không được Save.
+- Đúng 1 nghiệm: trạng thái hợp lệ.
+- Nhiều hơn 1 nghiệm: Error, không được Save.
+- X Answer do người thiết kế đặt khác nghiệm duy nhất: Error, không được Save.
+
+- Error chặn Save. Warning chỉ cảnh báo, không nhất thiết chặn Save.
+- Nút tóm tắt ở thanh dưtaới hiển thị số Errors và Warnings; nhấn nút này để
+  mở tab Validation.
+
+8. UNDO, REDO, LƯU LEVEL
+------------------------
+- Undo (Ctrl+Z) hoàn tác thao tác logic gần nhất.
+- Redo (Ctrl+Y) làm lại thao tác đã Undo.
+- Lịch sử bao gồm tô, fill, erase, rectangle, replace, bật/tắt X, bật/tắt
+  Clue X, resize, clear lớp và thay đổi màu Region khi màu thuộc level.
+- Picker chỉ thay đổi lựa chọn Region nên không tạo lịch sử chỉnh sửa.
+- Nhấn Save để lưu level. Nếu Full Check còn lỗi, ứng dụng lưu bản nháp Incomplete;
+  level chỉ trở thành Complete sau một Full Check thành công.
+- Sau khi lưu thành công, ứng dụng hiển thị phản hồi thành công không chặn
+  thao tác và trạng thái chuyển thành Saved.
+- Nếu lưu thất bại, bản nháp vẫn giữ trạng thái Unsaved để tránh hiểu nhầm
+  rằng dữ liệu đã được lưu.
+
+9. CÁC PHÍM TẮT/THAO TÁC NHANH
+------------------------------
+- B: Brush
+- F: Fill
+- I: Picker
+- E: Eraser
+- R: Rectangle
+- Ctrl+Z: Undo
+- Ctrl+Y: Redo
+
+LƯU Ý QUAN TRỌNG
+----------------
+- Board Size N quyết định cả Board N×N, số Region yêu cầu N và số X Answer
+  yêu cầu N.
+- Có thể tạm thời để level chưa hợp lệ trong quá trình thiết kế, nhưng không
+  thể Save khi còn Blocking Error.
+- Palette, Validation và Display là panel phụ; hãy đóng Inspector khi cần
+  thêm không gian cho Board.
+
+10. LƯU BẢN NHÁP CHƯA HOÀN THÀNH
+--------------------------------
+- Khi level còn Error hoặc Warning, vẫn có thể nhấn Save để lưu công việc đang làm.
+- Level được lưu dưới trạng thái Incomplete (chưa hoàn thành), không bị mất khi thoát ứng dụng.
+- Trong Library, level này có nhãn Incomplete draft. Chọn level rồi nhấn Edit để mở lại bằng Manual Designer.
+- Draft Incomplete không được dùng để chơi, xuất level, tính vào analytics production hoặc kiểm tra trùng nội dung.
+- Sau khi sửa xong, chạy Check Level / Full Check. Nếu kiểm tra thành công, nhấn Save lần nữa để chuyển level sang Complete.
+- Nếu lưu gặp lỗi kỹ thuật, bản nháp vẫn là Unsaved; hãy thử lưu lại sau khi xử lý thông báo lỗi.

@@ -1,0 +1,247 @@
+{
+    "ExtractedUtc":  "2026-09-11T14:03:30.6912346+00:00",
+    "Source":  "D:\\ASTeam\\4-meow-doku\\Assets\\_Game\\Scripts\\Level\\Generation",
+    "CoreFiles":  [
+                      {
+                          "Path":  "AssemblyInfo.cs",
+                          "SHA256":  "B8FFDBA62829EE2A5051A2654C9E8773BCB394522567DA8828A6F4DFBBFDC4D8"
+                      },
+                      {
+                          "Path":  "GenerationPipeline.cs",
+                          "SHA256":  "AF3AA5C3B37424ACE9D88D836A19A03A46BC3D453ED6814E02EC5AA77A3FDD76"
+                      },
+                      {
+                          "Path":  "Audit\\LogicFirstProductionAuditContracts.cs",
+                          "SHA256":  "BFB99C66AA60F3A1254DAB00DC1D82E2CF2A11B05A98AA9EBCD95A77BB730349"
+                      },
+                      {
+                          "Path":  "Evaluation\\ConstructionObservability.cs",
+                          "SHA256":  "A961E81B532E3FB732B24B0BC00634F21050167B2D75382E02B059018AA224F4"
+                      },
+                      {
+                          "Path":  "Evaluation\\DifficultyObservabilityDataset.cs",
+                          "SHA256":  "8689FD240E727AB5E4B6E127A8724A2881F52146CC002F80A6D38FD3A9649AF1"
+                      },
+                      {
+                          "Path":  "Evaluation\\DifficultySearchProximity.cs",
+                          "SHA256":  "B4C8A5E4A2BCB34F8AC9CE6410FE4F8F38849F02B2D7714A479C82E9D4B77153"
+                      },
+                      {
+                          "Path":  "Evaluation\\DifficultyV3Calibration.cs",
+                          "SHA256":  "5882B955CC292E22350D59A37E109D9FB84AB2BF4CED6B8571AE165EA246D886"
+                      },
+                      {
+                          "Path":  "Evaluation\\DifficultyV3CalibrationCsv.cs",
+                          "SHA256":  "3AD5ED41F65028FA82A37EF66566657CC26530F5F1540F00821F03BEEA75F399"
+                      },
+                      {
+                          "Path":  "Evaluation\\ExactDuplicateDetector.cs",
+                          "SHA256":  "3E3668B97019F2BDBD6213251EDE2D2A7F2DB3422B5C1319F41F9B5E7D8854D2"
+                      },
+                      {
+                          "Path":  "Evaluation\\GenerationAttemptStatistics.cs",
+                          "SHA256":  "788E56B037387F1C66399282FF7E5001B79BC0C833709272E31EC7BF244F9C35"
+                      },
+                      {
+                          "Path":  "Evaluation\\HumanLogicSolver.cs",
+                          "SHA256":  "E497ECBF6032B052E70551F3B0F58BAE359A5A55AD14B507C973D747E0B95413"
+                      },
+                      {
+                          "Path":  "Evaluation\\HumanSolverObservability.cs",
+                          "SHA256":  "D8A01EDB9A770C305C2FA656EEDF4A1E43BC1F6F7DC7A87E52296179A85745D4"
+                      },
+                      {
+                          "Path":  "Evaluation\\LevelQualityEvaluator.cs",
+                          "SHA256":  "01671B10BA43A2B98C03E8EC26F34CC3239956445CA4EE5AC6A66D258F2834DC"
+                      },
+                      {
+                          "Path":  "Evaluation\\ProductionGenerationOptimization.cs",
+                          "SHA256":  "A2E345C558CD5ACAF0645071A9CCD3054D3BE6A97296D139CDA7D5247D1FC8F3"
+                      },
+                      {
+                          "Path":  "Evaluation\\R4ProductionQuality.cs",
+                          "SHA256":  "987A55CF4AE6122C5627499E43FC9F05B6255488BAAF95C5F1982FB544CF35B7"
+                      },
+                      {
+                          "Path":  "Evaluation\\ReasoningDependencyAnalysis.cs",
+                          "SHA256":  "08AAF17E5DF199954560A6FD4C35CC948673C2EB8047888EFFD830F886C58EFB"
+                      },
+                      {
+                          "Path":  "Evaluation\\RegionLogicAnalysis.cs",
+                          "SHA256":  "488F0CC1AB06017038BA4382CF0F32C9894D00A458B5022B4809A3B6D851C18F"
+                      },
+                      {
+                          "Path":  "Evaluation\\RegionTopologyMetrics.cs",
+                          "SHA256":  "4F635D17EEFB1B427B753153A4F075AA55BDF25D00B0C8C6B9CCD64D3D2474BF"
+                      },
+                      {
+                          "Path":  "LogicFirst\\CertifiedLogicBlueprintConstructor.cs",
+                          "SHA256":  "4D6CE33525775B400977D2EE3723CDE800AED9D561807117CF096634E1A20426"
+                      },
+                      {
+                          "Path":  "LogicFirst\\ConnectedRegionCompletionSearch.cs",
+                          "SHA256":  "88CDD0F884C3BB6BF44082937A65F2ECF24DC9AB4DCCE5AA63926BCC36C6799E"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicBlueprint.cs",
+                          "SHA256":  "D3DBC788202361B86D6E0BE08362E675F675B684B6E2FCAF457BCCED85FB936F"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicBlueprintFamilyLibrary.cs",
+                          "SHA256":  "E8EE14CE3F3474376128B2FB83A0D1FCFEB96D6A1684D89BDFE2C765269ECBAB"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicCoreBuilder.cs",
+                          "SHA256":  "4866923AAED8886D047C94C1E775D65780A0B579FCA879B75E5B98C26D46047C"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstBenchmark.cs",
+                          "SHA256":  "7756C294D3CD2DFB597CBBBAA6D2C5B621F9951B6E5044DD9268792CFEFBEFCF"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstCandidateValidator.cs",
+                          "SHA256":  "F4E8500A93DECCFFF0E5F6DD8FFACE252F4A0F3B6C5728126246147C54078120"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstCatPlacementSearch.cs",
+                          "SHA256":  "4596E31257F41DBDD56A9B460BACA47AD27F681C0594305A1D4AF0A1CC841AFD"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstContracts.cs",
+                          "SHA256":  "7BEBFF65BD7DFCF14E4443C75E48AF0E6AC6186086B95831B70DAC97C12B1322"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstGenerationSearch.cs",
+                          "SHA256":  "2D55708301F73EA7F92FBDFC2863121071C030FB277E5D31FF4311BF6A2A4581"
+                      },
+                      {
+                          "Path":  "LogicFirst\\LogicFirstGuidedRepair.cs",
+                          "SHA256":  "F6FBB6ABA6BF11DF9A77D50F4606BF08FAA5277864EEEF7D72FE8561957D0B78"
+                      },
+                      {
+                          "Path":  "LogicFirst\\ProtectedUniquenessRepair.cs",
+                          "SHA256":  "6975190AA9427CFF635CBD98943966E5384AF039199583E7578886A015A77229"
+                      },
+                      {
+                          "Path":  "Models\\BoardDimensions.cs",
+                          "SHA256":  "C221727BEA7564A433ED334DAF7C2E5784C18C9AB74657F893C8E92AD53E6DA2"
+                      },
+                      {
+                          "Path":  "Models\\GenerationContracts.cs",
+                          "SHA256":  "76FA41E65346209D35DBDD90C6125D7A041D3AB834E49F4B2B9AD554B90825F2"
+                      },
+                      {
+                          "Path":  "Models\\LevelDifficultyScale.cs",
+                          "SHA256":  "37E2B5BC5833DB42029563E28AC024E140E7672278EC7BF95AC6B0D85E5942D7"
+                      },
+                      {
+                          "Path":  "Models\\LevelExportIdentity.cs",
+                          "SHA256":  "74716851CBB5805A5A64F628E23BAED3AE4AB3889A52B672C02197E8E80E5FF1"
+                      },
+                      {
+                          "Path":  "Models\\LevelPrimitives.cs",
+                          "SHA256":  "C273C55341E95355F7C5A18AA807CB9A841BA294BE83477A92EBE42066860F2C"
+                      },
+                      {
+                          "Path":  "Mutation\\BoundaryMutator.cs",
+                          "SHA256":  "A36ABD606BA33EDF3B630FD966E4990D1743EAEE26460723101E73C4A3978BC7"
+                      },
+                      {
+                          "Path":  "Mutation\\DifficultyGuidedRepair.cs",
+                          "SHA256":  "47EDEB953C7B011A8D340557B395609637B130408A152172C15D899C0F29C137"
+                      },
+                      {
+                          "Path":  "Mutation\\SolverGuidedDifficultyRepair.cs",
+                          "SHA256":  "C98CD48433136122AB82C2861CFBB662DA34B46C090EDF5EC7AE58299D20CAE3"
+                      },
+                      {
+                          "Path":  "Mutation\\UniquenessGuidedRepair.cs",
+                          "SHA256":  "96B2374146189DE4D85C44EF83A3A73FBFC21B179732764AAB9120912AEBD2D4"
+                      },
+                      {
+                          "Path":  "Planning\\GenerationPlan.cs",
+                          "SHA256":  "D1C74BC79329F6CC8CBBDCEFAF60F02A9C96969BE303974C1F3D999D68961426"
+                      },
+                      {
+                          "Path":  "Planning\\PortableProductionPlanner.cs",
+                          "SHA256":  "4F5B0FAA5CED574DBE94A3935EBFF794F57A7985A0E4EBEC50262B629FF00306"
+                      },
+                      {
+                          "Path":  "Planning\\ProductionGenerationInput.cs",
+                          "SHA256":  "D3E1FA27F8DD591783EB26189F1537747511E46B8CEA0D57490E325BCCD56928"
+                      },
+                      {
+                          "Path":  "Planning\\RepositoryPlanning.cs",
+                          "SHA256":  "D16072A16703E29139D41E3E730DE0397AFD5C9D3643CE1ADABED73E2D11243E"
+                      },
+                      {
+                          "Path":  "Random\\DeterministicRandom.cs",
+                          "SHA256":  "8F37844AA119EB9A49BBB2C96BD9124662372B1FBFA6F9AB583475F0E133E8EF"
+                      },
+                      {
+                          "Path":  "Regions\\DifficultyGenerationRecipe.cs",
+                          "SHA256":  "32E8696AA0A01FEE30FA7C6750DACF6FE13D971596C5972832CB72F893A3A95F"
+                      },
+                      {
+                          "Path":  "Regions\\DifficultyGuidedRegionConstruction.cs",
+                          "SHA256":  "716611EFE7FDDFFF7DB3586CB41F0F4E7E1220458D8EDE0E0896797F7506DFFB"
+                      },
+                      {
+                          "Path":  "Regions\\LargeBoardTemplateLibrary.cs",
+                          "SHA256":  "18D1A9773D813B1B3B6A91DB23B9B543FF4A2EBF91946AE1ECE14F391041E4E6"
+                      },
+                      {
+                          "Path":  "Regions\\RegionTopology.cs",
+                          "SHA256":  "1D081E708AB3EFAFCCBE0660014A2A21E4CF1D58AAF2CDD8FCA2208BF5600225"
+                      },
+                      {
+                          "Path":  "Regions\\SeededRegionGenerator.cs",
+                          "SHA256":  "855B60C6747CE5C97098A5F7312EDD1C2C2BDC26430B0EED0D6C342069872738"
+                      },
+                      {
+                          "Path":  "Regions\\WeightedRegionStrategySelector.cs",
+                          "SHA256":  "EF0803A6F1154478098FC3BC112BBFF516960B5ED92A622F1369F5D11257DA2B"
+                      },
+                      {
+                          "Path":  "Search\\GenerationCandidateEvaluator.cs",
+                          "SHA256":  "437CC8B0BC117CD5061F77AF0AF3BC7B23C77FC06612122BCBFC8274BCE21BBD"
+                      },
+                      {
+                          "Path":  "Search\\GenerationCandidatePool.cs",
+                          "SHA256":  "C2108E6CE775A51EF08C445573F44CD02953D4C00A04F5B89EEF03F447D738DD"
+                      },
+                      {
+                          "Path":  "Search\\GenerationSearchContracts.cs",
+                          "SHA256":  "0E7B2FA85013376552EB4D5E1675007CBA850AC9AE1FCA7FC5624B72241B73A9"
+                      },
+                      {
+                          "Path":  "Search\\LevelGenerationSearch.cs",
+                          "SHA256":  "C72D8B7F4C6A4217FF3EB0DEE28E8133E80D48DC5076AA249F10F0AB18E4EA6C"
+                      },
+                      {
+                          "Path":  "Search\\TargetSolutionProbe.cs",
+                          "SHA256":  "F408B41A214E7B5C38D80F7047168FCA471F9D69149ABC53227753318E7C5981"
+                      },
+                      {
+                          "Path":  "Solution\\CatSolutionGenerator.cs",
+                          "SHA256":  "87391DEB629213C28EA5A737A8C8481A335C661ED2A0E8F69DD44FAD3B4FD767"
+                      },
+                      {
+                          "Path":  "Solver\\IndependentSolutionCounter.cs",
+                          "SHA256":  "5946007D28D6DE30DEEE1B62252CDA023E3ED65739C55C1F8173F66AE381CAF6"
+                      },
+                      {
+                          "Path":  "Solver\\SolutionDifferenceMask.cs",
+                          "SHA256":  "56118E1E565F203D02285183636FB77A46EEED5BCA4136F05CDD44D99265088E"
+                      },
+                      {
+                          "Path":  "Validation\\GeneratedLevelValidator.cs",
+                          "SHA256":  "DDF5CC5B96A8C93856198FF56B25A00AD70149F41C2586D58E76C607ECFAFA21"
+                      },
+                      {
+                          "Path":  "Validation\\LevelIdentityValidator.cs",
+                          "SHA256":  "1867D0CA53CF90E0FA804545A61CE3288C41BD6D15B79824D83F45E692D24F8C"
+                      }
+                  ],
+    "Policy":  "Independent source project requested by owner; no live dependency or synchronization with game."
+}

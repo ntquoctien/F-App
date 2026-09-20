@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsTestProject>true</IsTestProject><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <ProjectReference Include="../Application/FarmDoku.Generator.Application.csproj" />
+    <ProjectReference Include="../Documents/FarmDoku.Generator.Documents.csproj" />
+    <ProjectReference Include="../../Core/MeowDoku.Core.csproj" />
+    <Compile Include="../../Parity/Shared/ParityCorpus.cs" Link="ParityCorpus.cs" />
+    <Compile Include="../../Parity/Shared/PortableIntegrationChecks.cs" Link="PortableIntegrationChecks.cs" />
+  </ItemGroup>
+</Project>

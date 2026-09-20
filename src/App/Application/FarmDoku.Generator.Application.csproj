@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Documents/FarmDoku.Generator.Documents.csproj" />
+    <ProjectReference Include="../../Core/MeowDoku.Core.csproj" />
+  </ItemGroup>
+</Project>
