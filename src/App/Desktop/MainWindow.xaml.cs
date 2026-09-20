@@ -52,7 +52,13 @@ public sealed partial class MainWindow : Window
         SetWeights(SizeWeightBoxes(), s.SizeWeights); SetWeights(TierWeightBoxes(), s.DifficultyWeights); Overwrite.IsChecked = s.Overwrite;
         Navigation.SelectedItem = HomeNav;
         ready = true; SetModeControls();
-        Root.Loaded += async (_, _) => { UpdateResponsiveLayout(); await Reload(); if (!await RunLibraryPerformanceIfRequested()) await RunSmokeIfRequested(); };
+        Root.Loaded += async (_, _) =>
+        {
+            UpdateResponsiveLayout();
+            if (await RunVisualCheckIfRequested()) return;
+            await Reload();
+            if (!await RunLibraryPerformanceIfRequested()) await RunSmokeIfRequested();
+        };
         AppWindow.Closing += async (_, args) =>
         {
             if (closing) return;
@@ -683,6 +689,7 @@ public sealed partial class MainWindow : Window
     {
         element.UpdateLayout(); await Task.Delay(50); element.UpdateLayout();
         var bitmap = new Microsoft.UI.Xaml.Media.Imaging.RenderTargetBitmap(); await bitmap.RenderAsync(element);
+        if (bitmap.PixelWidth == 0 || bitmap.PixelHeight == 0) throw new InvalidOperationException("WinUI capture produced a zero-size bitmap.");
         var buffer = await bitmap.GetPixelsAsync(); var pixels = new byte[buffer.Length];
         using (var reader = Windows.Storage.Streams.DataReader.FromBuffer(buffer)) reader.ReadBytes(pixels);
         using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
@@ -691,7 +698,9 @@ public sealed partial class MainWindow : Window
             (uint)bitmap.PixelWidth, (uint)bitmap.PixelHeight, 96, 96, pixels);
         await encoder.FlushAsync(); stream.Seek(0);
         using var data = new Windows.Storage.Streams.DataReader(stream.GetInputStreamAt(0));
-        await data.LoadAsync((uint)stream.Size); var bytes = new byte[stream.Size]; data.ReadBytes(bytes); File.WriteAllBytes(path, bytes);
+        await data.LoadAsync((uint)stream.Size); var bytes = new byte[stream.Size]; data.ReadBytes(bytes);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!); File.WriteAllBytes(path, bytes);
+        if (new FileInfo(path).Length == 0) throw new InvalidOperationException("WinUI capture did not write a PNG.");
         return (bitmap.PixelWidth, bitmap.PixelHeight);
     }
     private async Task ResizeClientAsync(double width, double height)
@@ -702,6 +711,52 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new Windows.Graphics.SizeInt32((int)Math.Ceiling(width * scale + chromeWidth), (int)Math.Ceiling(height * scale + chromeHeight)));
         for (var attempt = 0; attempt < 10 && (Math.Abs(Root.ActualWidth - width) > 2 || Math.Abs(Root.ActualHeight - height) > 2); attempt++) await Task.Delay(50);
         UpdateResponsiveLayout();
+    }
+
+    // Explicit development mode captures the real client visual without touching a user workspace or release output.
+    private async Task<bool> RunVisualCheckIfRequested()
+    {
+        var args = Environment.GetCommandLineArgs();
+        if (Array.IndexOf(args, "--visual-check") < 0) return false;
+        string Value(string name)
+        {
+            var index = Array.IndexOf(args, name);
+            if (index < 0 || index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1])) throw new ArgumentException($"--visual-check requires {name}.");
+            return args[index + 1];
+        }
+        var output = Path.GetFullPath(Value("--output"));
+        var result = output + ".result.txt"; var failure = output + ".failure.txt";
+        try
+        {
+            var screen = Value("--screen").ToLowerInvariant();
+            var widthText = Value("--width"); var heightText = Value("--height");
+            if (!int.TryParse(widthText, out var width) || !int.TryParse(heightText, out var height) || width <= 0 || height <= 0)
+                throw new ArgumentException($"--width and --height must be positive whole numbers (received '{widthText}' and '{heightText}').");
+            Workspace.Text = Path.Combine(Path.GetDirectoryName(output)!, "workspace");
+            await Reload(); await ResizeClientAsync(width, height);
+            var exactViewport = Math.Abs(Root.ActualWidth - width) <= 2 && Math.Abs(Root.ActualHeight - height) <= 2;
+            Navigation.SelectedItem = screen switch
+            {
+                "home" => HomeNav,
+                "auto" => AutoNav,
+                "library" => LibraryNav,
+                "manual" => ManualNav,
+                "analytics" => AnalyticsNav,
+                _ => throw new ArgumentException($"Unknown visual-check screen '{screen}'. Use Home, Auto, Library, Manual, or Analytics.")
+            };
+            if (screen == "manual") ManualDesigner.ConfigureResponsiveSmoke(10, false);
+            var pixels = await CaptureAsync(Root, output);
+            File.WriteAllText(result, $"PASS screen={screen}; requested={width}x{height}; actual={Root.ActualWidth:0.#}x{Root.ActualHeight:0.#}; exactViewport={exactViewport}; png={pixels.Width}x{pixels.Height}; output={output}");
+        }
+        catch (Exception ex)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(output)!); File.WriteAllText(failure, ex.ToString()); LocalPreferences.Log(ex.ToString());
+        }
+        finally
+        {
+            if (args.Contains("--exit")) { closing = true; Close(); }
+        }
+        return true;
     }
 
     // Explicit acceptance mode exercises the real WinUI view + worker + store in a chosen disposable workspace.

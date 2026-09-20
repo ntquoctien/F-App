@@ -12,7 +12,14 @@ public sealed class LocalPreferences
     {
         get
         {
-            var args = Environment.GetCommandLineArgs(); var i = Array.IndexOf(args, "--smoke");
+            var args = Environment.GetCommandLineArgs();
+            if (Array.IndexOf(args, "--visual-check") >= 0)
+            {
+                var output = Array.IndexOf(args, "--output");
+                if (output >= 0 && output + 1 < args.Length)
+                    return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[output + 1]))!, "preferences");
+            }
+            var i = Array.IndexOf(args, "--smoke");
             return i >= 0 && i + 1 < args.Length ? Path.Combine(Path.GetFullPath(args[i + 1]), "preferences") :
                 Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FarmDoku", "Generator");
         }
