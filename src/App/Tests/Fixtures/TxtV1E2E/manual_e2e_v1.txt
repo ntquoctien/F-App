@@ -1,0 +1,72 @@
+{
+  "formatVersion": 1,
+  "levelId": "level_001",
+  "displayName": "TXT V1 E2E Manual",
+  "difficulty": 2,
+  "boardSize": {
+    "x": 5,
+    "y": 5
+  },
+  "regionIds": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    3,
+    3,
+    1,
+    1,
+    0,
+    2,
+    3,
+    3,
+    3,
+    4,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    3,
+    3,
+    3
+  ],
+  "regionDisplayColors": [
+    "#102030FF",
+    "#405060FF",
+    "#708090FF",
+    "#A0B0C0FF",
+    "#D0E0F0FF"
+  ],
+  "solutionCats": [
+    {
+      "Row": 0,
+      "Col": 2
+    },
+    {
+      "Row": 1,
+      "Col": 4
+    },
+    {
+      "Row": 2,
+      "Col": 1
+    },
+    {
+      "Row": 3,
+      "Col": 3
+    },
+    {
+      "Row": 4,
+      "Col": 0
+    }
+  ],
+  "initialCats": [
+    {
+      "Row": 0,
+      "Col": 2
+    }
+  ]
+}

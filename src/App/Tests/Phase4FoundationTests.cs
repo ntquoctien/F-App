@@ -200,6 +200,8 @@ public sealed class Phase4FoundationTests : IDisposable
         var reopened = Assert.Single(Repo().ReadAll());
         Assert.Equal(AuthoringSource.Manual, reopened.AuthoringSource);
         Assert.Equal(5, reopened.GetData().BoardSize.x); Assert.Equal(5, reopened.ManualEvidence!.RegionDisplayColors.Count);
+        Assert.Equal(Enumerable.Range(0, 5), reopened.GetData().RegionIds.Distinct().Order());
+        Assert.All(reopened.ManualEvidence.RegionDisplayColors, color => Assert.Matches("^#[0-9A-F]{8}$", color));
         Assert.Equal(SolutionCountStatus.Unique, reopened.ManualEvidence.Exact.Status);
         Assert.Equal(reopened.GetDuplicateSignature(), reopened.ManualEvidence.Signature);
         Assert.Equal(DocumentCodec.Encode(saved), DocumentCodec.Encode(reopened));
@@ -209,6 +211,65 @@ public sealed class Phase4FoundationTests : IDisposable
         Assert.Equal(AuthoringSource.Manual, entry.AuthoringSource);
         Assert.NotEmpty(entry.TopologySignature); Assert.NotEmpty(entry.CatSignature); Assert.Empty(entry.LogicSignature);
         _ = LibraryAnalytics.Analyze(index);
+    }
+
+    [Theory]
+    [InlineData("shifted")]
+    [InlineData("missing-zero")]
+    [InlineData("out-of-range")]
+    [InlineData("negative")]
+    public void PersistedManualRegionIdsMustUseTheContiguousBoardRange(string fault)
+    {
+        var check = ManualLevelChecker.Check(ValidDraft("Boundary").Snapshot(), []);
+        var saved = Repo().CommitManual(ManualLevelDocumentMapper.CreateCandidate(check));
+        var node = JsonNode.Parse(DocumentCodec.Encode(saved))!.AsObject();
+        var ids = node["ManualEvidence"]!["Data"]!["RegionIds"]!.AsArray();
+        var n = 5;
+
+        switch (fault)
+        {
+            case "shifted": for (var i = 0; i < ids.Count; i++) ids[i] = ids[i]!.GetValue<int>() + 1; break;
+            case "missing-zero": for (var i = 0; i < ids.Count; i++) if (ids[i]!.GetValue<int>() == 0) ids[i] = 1; break;
+            case "out-of-range": ids[0] = n; break;
+            case "negative": ids[0] = -1; break;
+        }
+
+        var error = Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
+        Assert.Contains("Region IDs must use the contiguous range 0..4", error.Message);
+    }
+
+    [Fact]
+    public void PersistedAutoRegionIdsMustUseTheContiguousBoardRange()
+    {
+        var auto = GenerateAuto(1);
+        var node = JsonNode.Parse(DocumentCodec.Encode(auto))!.AsObject();
+        var ids = node["Result"]!["Data"]!["RegionIds"]!.AsArray();
+        for (var i = 0; i < ids.Count; i++) ids[i] = ids[i]!.GetValue<int>() + 1;
+
+        var error = Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
+        Assert.Contains("Region IDs must use the contiguous range 0..5", error.Message);
+    }
+
+    [Theory]
+    [InlineData("short")]
+    [InlineData("long")]
+    [InlineData("malformed")]
+    [InlineData("lowercase")]
+    public void PersistedManualRegionColorsMustHaveOneCanonicalEntryPerRegion(string fault)
+    {
+        var check = ManualLevelChecker.Check(ValidDraft("Colors boundary").Snapshot(), []);
+        var saved = Repo().CommitManual(ManualLevelDocumentMapper.CreateCandidate(check));
+        var node = JsonNode.Parse(DocumentCodec.Encode(saved))!.AsObject();
+        var colors = node["ManualEvidence"]!["RegionDisplayColors"]!.AsArray();
+        switch (fault)
+        {
+            case "short": colors.RemoveAt(colors.Count - 1); break;
+            case "long": colors.Add("#010203FF"); break;
+            case "malformed": colors[0] = "red"; break;
+            case "lowercase": colors[0] = "#e57373ff"; break;
+        }
+
+        Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
     }
 
     [Fact]

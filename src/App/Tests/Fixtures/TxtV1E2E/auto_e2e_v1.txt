@@ -1,0 +1,83 @@
+{
+  "formatVersion": 1,
+  "levelId": "level_001",
+  "displayName": "Level 1",
+  "difficulty": 1,
+  "boardSize": {
+    "x": 6,
+    "y": 6
+  },
+  "regionIds": [
+    0,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    1,
+    1,
+    1,
+    3,
+    3,
+    3,
+    2,
+    1,
+    2,
+    3,
+    4,
+    3,
+    2,
+    2,
+    2,
+    3,
+    4,
+    4,
+    2,
+    2,
+    3,
+    3,
+    3,
+    5
+  ],
+  "regionDisplayColors": [
+    "#E57373FF",
+    "#64B5F6FF",
+    "#81C784FF",
+    "#FFD54FFF",
+    "#BA68C8FF",
+    "#4DB6ACFF"
+  ],
+  "solutionCats": [
+    {
+      "Row": 0,
+      "Col": 0
+    },
+    {
+      "Row": 1,
+      "Col": 3
+    },
+    {
+      "Row": 2,
+      "Col": 1
+    },
+    {
+      "Row": 3,
+      "Col": 4
+    },
+    {
+      "Row": 4,
+      "Col": 2
+    },
+    {
+      "Row": 5,
+      "Col": 5
+    }
+  ],
+  "initialCats": []
+}

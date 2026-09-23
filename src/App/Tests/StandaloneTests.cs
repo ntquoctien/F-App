@@ -37,10 +37,60 @@ public sealed class StandaloneTests : IDisposable
         var json = DocumentCodec.Encode(d);
         var decoded = DocumentCodec.Decode(json);
         Assert.Equal(StableSnapshot.Serialize(d.Result), StableSnapshot.Serialize(decoded.Result));
+        Assert.Equal(Enumerable.Range(0, size).Select(LevelDocument.DefaultRegionColor), d.AutoRegionDisplayColors);
+        Assert.Equal(d.AutoRegionDisplayColors, decoded.AutoRegionDisplayColors);
         Assert.Equal(StableSnapshot.Serialize(d.Input), StableSnapshot.Serialize(decoded.Input));
         Assert.Equal(StableSnapshot.Serialize(d.StateAfterSearch), StableSnapshot.Serialize(decoded.StateAfterSearch));
         Assert.Equal(json, DocumentCodec.Encode(DocumentCodec.Decode(json)));
         Assert.NotEmpty(d.Result.HumanSolve.Trace);
+    }
+
+    [Fact]
+    public void AutoColorsPersistAcrossRepositoryReopen()
+    {
+        var repo = Repo(); var saved = repo.Commit(Generate(), false);
+        var reopened = Assert.Single(repo.ReadAll());
+
+        Assert.Equal(saved.AutoRegionDisplayColors, reopened.AutoRegionDisplayColors);
+        Assert.Equal(saved.AutoRegionDisplayColors, reopened.GetRegionDisplayColors());
+    }
+
+    [Theory]
+    [InlineData("missing")]
+    [InlineData("short")]
+    [InlineData("long")]
+    [InlineData("malformed")]
+    [InlineData("lowercase")]
+    public void CompletedAutoRequiresCanonicalColorForEveryRegion(string fault)
+    {
+        var node = JsonNode.Parse(DocumentCodec.Encode(Generate()))!.AsObject();
+        if (fault == "missing") node[nameof(LevelDocument.AutoRegionDisplayColors)] = null;
+        else
+        {
+            var colors = node[nameof(LevelDocument.AutoRegionDisplayColors)]!.AsArray();
+            switch (fault)
+            {
+                case "short": colors.RemoveAt(colors.Count - 1); break;
+                case "long": colors.Add("#010203FF"); break;
+                case "malformed": colors[0] = "red"; break;
+                case "lowercase": colors[0] = "#e57373ff"; break;
+            }
+        }
+
+        Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
+    }
+
+    [Fact]
+    public void LegacyAutoWithoutColorsMigratesToExplicitDefaultColors()
+    {
+        var node = JsonNode.Parse(DocumentCodec.Encode(Generate()))!.AsObject();
+        node[nameof(LevelDocument.SchemaVersion)] = 4;
+        node.Remove(nameof(LevelDocument.AutoRegionDisplayColors));
+
+        var migrated = DocumentCodec.Decode(node.ToJsonString());
+        Assert.Equal(LevelDocument.CurrentSchemaVersion, migrated.SchemaVersion);
+        Assert.Equal(Enumerable.Range(0, migrated.GetData().BoardSize.x).Select(LevelDocument.DefaultRegionColor), migrated.AutoRegionDisplayColors);
+        Assert.NotNull(JsonNode.Parse(DocumentCodec.Encode(migrated))![nameof(LevelDocument.AutoRegionDisplayColors)]);
     }
 
     [Fact]
@@ -94,6 +144,32 @@ public sealed class StandaloneTests : IDisposable
 
         var error = Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
         Assert.Contains("manual draft", error.Message.ToLowerInvariant());
+    }
+
+    [Theory]
+    [InlineData(-2)]
+    [InlineData(5)]
+    public void IncompleteManualDraftRejectsRegionIdsOutsideItsAuthoringRange(int invalidRegionId)
+    {
+        var node = JsonNode.Parse(IncompleteManualJson())!.AsObject();
+        node["ManualDraft"]!["RegionIds"]![0] = invalidRegionId;
+
+        var error = Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
+        Assert.Contains("Region IDs must use only -1 or the range 0..4", error.Message);
+    }
+
+    [Theory]
+    [InlineData("short")]
+    [InlineData("lowercase")]
+    public void IncompleteManualDraftRequiresCanonicalColorsForEveryRegion(string fault)
+    {
+        var node = JsonNode.Parse(IncompleteManualJson())!.AsObject();
+        var colors = node["ManualDraft"]!["RegionDisplayColors"]!.AsArray();
+        if (fault == "short") colors.RemoveAt(colors.Count - 1);
+        else colors[0] = "#e57373ff";
+
+        var error = Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
+        Assert.Contains("Region display colors must contain exactly 5 canonical #RRGGBBAA entries.", error.Message);
     }
 
     private static string IncompleteManualJson()

@@ -11,7 +11,7 @@ public enum ManualCompletionStatus { Incomplete, Complete }
 
 public sealed class LevelDocument
 {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public int LevelIndex { get; set; }
     public string LevelId { get; set; } = "";
@@ -25,6 +25,7 @@ public sealed class LevelDocument
     // They remain non-null annotated so existing Auto consumers retain their established contract.
     public ProductionGenerationInputSnapshot Input { get; set; } = null!;
     public LogicFirstGenerationResultSnapshot Result { get; set; } = null!;
+    public List<string>? AutoRegionDisplayColors { get; set; }
     public LogicBlueprintFamilyUsageStateSnapshot StateAfterSearch { get; set; } = null!;
     public ManualLevelEvidenceSnapshot? ManualEvidence { get; set; }
     public ManualCompletionStatus ManualCompletionStatus { get; set; } = ManualCompletionStatus.Complete;
@@ -39,6 +40,7 @@ public sealed class LevelDocument
         ManualCompletionStatus == ManualCompletionStatus.Incomplete;
 
     public GeneratedLevelDataSnapshot GetData() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Data : Result!.Data; }
+    public IReadOnlyList<string> GetRegionDisplayColors() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.RegionDisplayColors : AutoRegionDisplayColors!; }
     public LevelEvaluationSnapshot GetEvaluation() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Evaluation : Result!.Evaluation; }
     public HumanSolveResultSnapshot GetHumanSolve() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.HumanSolve : Result!.HumanSolve; }
     public string GetDuplicateSignature() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Signature : Result!.Signature; }
@@ -55,6 +57,7 @@ public sealed class LevelDocument
             BaseSeed = baseSeed, Plan = plan.ToArray(), CreatedUtc = now, ModifiedUtc = now,
             Input = DocumentCodec.Project<ProductionGenerationInputSnapshot>(input), ManualEvidence = null,
             Result = DocumentCodec.Project<LogicFirstGenerationResultSnapshot>(result),
+            AutoRegionDisplayColors = Enumerable.Range(0, result.Data.BoardSize.x).Select(DefaultRegionColor).ToList(),
             StateAfterSearch = DocumentCodec.Project<LogicBlueprintFamilyUsageStateSnapshot>(state)
         };
     }
@@ -96,7 +99,7 @@ public sealed class LevelDocument
     {
         if (ManualCompletionStatus != ManualCompletionStatus.Complete || ManualDraft != null)
             throw new InvalidDataException("Auto document cannot be incomplete or contain a manual draft.");
-        if (Input == null || Result?.Data == null || StateAfterSearch == null ||
+        if (Input == null || Result?.Data == null || AutoRegionDisplayColors == null || StateAfterSearch == null ||
             Result.Evaluation == null || Result.HumanSolve == null || Result.Statistics == null || Result.R4Analysis == null ||
             !Result.Success || Result.Failure != LogicFirstFailureCode.None)
             throw new InvalidDataException("Missing accepted generation result/evidence.");
@@ -117,6 +120,8 @@ public sealed class LevelDocument
             !Plan.Any(p => p.Ordinal == Input.RequestOrder && p.LevelIndex == LevelIndex && p.BoardSize == Input.BoardSize &&
                 p.Seed == Input.Seed && p.TargetDifficulty == Input.TargetDifficulty))
             throw new InvalidDataException("Inconsistent board/input/plan/evidence.");
+        ValidateRegionIds(d.RegionIds, d.BoardSize.x);
+        ValidateRegionDisplayColors(AutoRegionDisplayColors, d.BoardSize.x);
         if (ManualEvidence != null) throw new InvalidDataException("Auto document cannot contain manual evidence.");
     }
     private void ValidateManual()
@@ -130,7 +135,7 @@ public sealed class LevelDocument
             (d.LevelIndex != 0 && d.LevelIndex != LevelIndex) || d.TargetDifficulty != d.ActualDifficulty ||
             d.ActualDifficulty is < DifficultyRank.R1 or > DifficultyRank.R4)
             throw new InvalidDataException("Invalid manual board data.");
-        if (Plan.Length != 0 || Input != null || Result != null || StateAfterSearch != null)
+        if (Plan.Length != 0 || Input != null || Result != null || StateAfterSearch != null || AutoRegionDisplayColors != null)
             throw new InvalidDataException("Manual document cannot contain Auto generation evidence.");
         if (evidence.Exact == null || evidence.HumanSolve == null || evidence.Evaluation == null ||
             evidence.RegionDisplayColors == null || evidence.CheckedUtc == default ||
@@ -140,25 +145,25 @@ public sealed class LevelDocument
             evidence.HumanSolve.Trace == null || evidence.HumanSolve.Metrics == null || evidence.HumanSolve.Observability == null ||
             evidence.HumanSolve.ActualDifficulty != d.ActualDifficulty || evidence.Evaluation.ActualDifficulty != d.ActualDifficulty ||
             !evidence.Evaluation.HasUniqueSolution || !evidence.Evaluation.SolvableByHumanRules ||
-            evidence.RegionDisplayColors.Count != d.BoardSize.x ||
-            evidence.RegionDisplayColors.Any(color => !IsCanonicalColor(color)) ||
             (evidence.OriginLevelId != null && string.IsNullOrWhiteSpace(evidence.OriginLevelId)))
             throw new InvalidDataException("Missing or inconsistent manual validation evidence.");
+        ValidateRegionIds(d.RegionIds, d.BoardSize.x);
+        ValidateRegionDisplayColors(evidence.RegionDisplayColors, d.BoardSize.x);
         var authored = d.SolutionCats.Select(CellKey).Order().ToArray();
         var exact = evidence.Exact.UniqueSolution.Select(CellKey).Order().ToArray();
         if (!authored.SequenceEqual(exact)) throw new InvalidDataException("Authored X Answers differ from the unique solution.");
     }
     private void ValidateIncompleteManual()
     {
-        if (ManualEvidence != null) throw new InvalidDataException("Incomplete manual document cannot contain manual evidence.");
+        if (ManualEvidence != null || AutoRegionDisplayColors != null) throw new InvalidDataException("Incomplete manual document cannot contain Auto data or manual evidence.");
         var draft = ManualDraft ?? throw new InvalidDataException("Incomplete manual document is missing manual draft.");
         if (Plan.Length != 0 || Input != null || Result != null || StateAfterSearch != null ||
             draft.BoardSize is < 5 or > 10 || draft.RegionIds == null || draft.RegionIds.Length != draft.BoardSize * draft.BoardSize ||
             draft.XAnswers == null || draft.ClueX == null || draft.RegionDisplayColors == null ||
-            draft.RegionDisplayColors.Count != draft.BoardSize || draft.RegionDisplayColors.Any(color => !IsCanonicalColor(color)) ||
-            (draft.OriginLevelId != null && string.IsNullOrWhiteSpace(draft.OriginLevelId)) ||
-            draft.RegionIds.Any(region => region < -1 || region >= draft.BoardSize))
+            (draft.OriginLevelId != null && string.IsNullOrWhiteSpace(draft.OriginLevelId)))
             throw new InvalidDataException("Invalid incomplete manual draft.");
+        ValidateDraftRegionIds(draft.RegionIds, draft.BoardSize);
+        ValidateRegionDisplayColors(draft.RegionDisplayColors, draft.BoardSize);
         var answers = draft.XAnswers.Select(CellKey).ToArray(); var clues = draft.ClueX.Select(CellKey).ToArray();
         if (answers.Distinct().Count() != answers.Length || clues.Distinct().Count() != clues.Length ||
             answers.Any(cell => cell < 0 || cell >= draft.BoardSize * draft.BoardSize) ||
@@ -172,6 +177,22 @@ public sealed class LevelDocument
     private static int CellKey(CellPositionSnapshot cell) => checked(cell.Row * 1000 + cell.Col);
     private static bool IsCanonicalColor(string value) => value != null && value.Length == 9 && value[0] == '#' &&
         value.AsSpan(1).IndexOfAnyExcept("0123456789ABCDEF") < 0;
+    private static void ValidateRegionIds(IReadOnlyList<int> regionIds, int size)
+    {
+        if (regionIds.Count != size * size || regionIds.Any(id => (uint)id >= (uint)size) ||
+            Enumerable.Range(0, size).Any(id => !regionIds.Contains(id)))
+            throw new InvalidDataException($"Region IDs must use the contiguous range 0..{size - 1} for a {size}×{size} level.");
+    }
+    private static void ValidateRegionDisplayColors(IReadOnlyList<string> colors, int size)
+    {
+        if (colors.Count != size || colors.Any(color => !IsCanonicalColor(color)))
+            throw new InvalidDataException($"Region display colors must contain exactly {size} canonical #RRGGBBAA entries.");
+    }
+    private static void ValidateDraftRegionIds(IReadOnlyList<int> regionIds, int size)
+    {
+        if (regionIds.Count != size * size || regionIds.Any(id => id < -1 || id >= size))
+            throw new InvalidDataException($"Region IDs must use only -1 or the range 0..{size - 1} for a {size}×{size} draft.");
+    }
 
     internal void MigrateLegacyManual()
     {

@@ -53,9 +53,24 @@ public static class DocumentCodec
         {
             node[nameof(LevelDocument.ManualCompletionStatus)] = (int)ManualCompletionStatus.Complete;
             node[nameof(LevelDocument.ManualDraft)] = null;
-            node[nameof(LevelDocument.SchemaVersion)] = LevelDocument.CurrentSchemaVersion;
+            node[nameof(LevelDocument.SchemaVersion)] = 4;
+            version = 4;
         }
-        else if (version != LevelDocument.CurrentSchemaVersion)
+        if (version == 4)
+        {
+            var result = node[nameof(LevelDocument.Result)]?.AsObject();
+            if (result != null && node[nameof(LevelDocument.AuthoringSource)]?.GetValue<int>() == (int)AuthoringSource.Auto)
+            {
+                var size = result[nameof(LogicFirstGenerationResultSnapshot.Data)]?["BoardSize"]?["x"]?.GetValue<int>()
+                    ?? throw new InvalidDataException("Legacy Auto document is missing board size.");
+                node[nameof(LevelDocument.AutoRegionDisplayColors)] = new JsonArray(
+                    Enumerable.Range(0, size).Select(index => (JsonNode?)LevelDocument.DefaultRegionColor(index)).ToArray());
+            }
+            else node[nameof(LevelDocument.AutoRegionDisplayColors)] = null;
+            node[nameof(LevelDocument.SchemaVersion)] = LevelDocument.CurrentSchemaVersion;
+            version = LevelDocument.CurrentSchemaVersion;
+        }
+        if (version != LevelDocument.CurrentSchemaVersion)
             throw new InvalidDataException("Unknown or missing LevelDocument schema version.");
         var document = JsonSerializer.Deserialize<LevelDocument>(node.ToJsonString(), Options) ?? throw new InvalidDataException("Empty document.");
         document.MigrateLegacyManual();
