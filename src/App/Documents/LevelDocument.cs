@@ -11,7 +11,7 @@ public enum ManualCompletionStatus { Incomplete, Complete }
 
 public sealed class LevelDocument
 {
-    public const int CurrentSchemaVersion = 5;
+    public const int CurrentSchemaVersion = 6;
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
     public int LevelIndex { get; set; }
     public string LevelId { get; set; } = "";
@@ -41,8 +41,8 @@ public sealed class LevelDocument
 
     public GeneratedLevelDataSnapshot GetData() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Data : Result!.Data; }
     public IReadOnlyList<string> GetRegionDisplayColors() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.RegionDisplayColors : AutoRegionDisplayColors!; }
-    public LevelEvaluationSnapshot GetEvaluation() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Evaluation : Result!.Evaluation; }
-    public HumanSolveResultSnapshot GetHumanSolve() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.HumanSolve : Result!.HumanSolve; }
+    public LevelEvaluationSnapshot? GetEvaluation() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Evaluation : Result!.Evaluation; }
+    public HumanSolveResultSnapshot? GetHumanSolve() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.HumanSolve : Result!.HumanSolve; }
     public string GetDuplicateSignature() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? ManualEvidence!.Signature : Result!.Signature; }
     public string GetBlueprintId() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? "Manual" : Result!.BlueprintId; }
     public string GetBlueprintFamily() { RequireComplete(); return AuthoringSource == AuthoringSource.Manual ? "Manual" : Result!.FamilyId; }
@@ -137,16 +137,17 @@ public sealed class LevelDocument
             throw new InvalidDataException("Invalid manual board data.");
         if (Plan.Length != 0 || Input != null || Result != null || StateAfterSearch != null || AutoRegionDisplayColors != null)
             throw new InvalidDataException("Manual document cannot contain Auto generation evidence.");
-        if (evidence.Exact == null || evidence.HumanSolve == null || evidence.Evaluation == null ||
+        if (evidence.Exact == null ||
             evidence.RegionDisplayColors == null || evidence.CheckedUtc == default ||
             evidence.Exact.Status != SolutionCountStatus.Unique || evidence.Exact.SolutionCount != 1 ||
             evidence.Exact.UniqueSolution == null || evidence.Exact.UniqueSolution.Count != d.BoardSize.x ||
-            evidence.HumanSolve.Status != HumanSolveStatus.Solved ||
-            evidence.HumanSolve.Trace == null || evidence.HumanSolve.Metrics == null || evidence.HumanSolve.Observability == null ||
-            evidence.HumanSolve.ActualDifficulty != d.ActualDifficulty || evidence.Evaluation.ActualDifficulty != d.ActualDifficulty ||
-            !evidence.Evaluation.HasUniqueSolution || !evidence.Evaluation.SolvableByHumanRules ||
             (evidence.OriginLevelId != null && string.IsNullOrWhiteSpace(evidence.OriginLevelId)))
             throw new InvalidDataException("Missing or inconsistent manual validation evidence.");
+        if (evidence.HumanSolve != null && (evidence.HumanSolve.Status != HumanSolveStatus.Solved ||
+            evidence.HumanSolve.Trace == null || evidence.HumanSolve.Metrics == null || evidence.HumanSolve.Observability == null))
+            throw new InvalidDataException("Invalid manual difficulty suggestion evidence.");
+        if (evidence.Evaluation != null && (!evidence.Evaluation.HasUniqueSolution || !evidence.Evaluation.SolvableByHumanRules))
+            throw new InvalidDataException("Invalid manual difficulty suggestion evidence.");
         ValidateRegionIds(d.RegionIds, d.BoardSize.x);
         ValidateRegionDisplayColors(evidence.RegionDisplayColors, d.BoardSize.x);
         var authored = d.SolutionCats.Select(CellKey).Order().ToArray();
@@ -160,6 +161,7 @@ public sealed class LevelDocument
         if (Plan.Length != 0 || Input != null || Result != null || StateAfterSearch != null ||
             draft.BoardSize is < 5 or > 10 || draft.RegionIds == null || draft.RegionIds.Length != draft.BoardSize * draft.BoardSize ||
             draft.XAnswers == null || draft.ClueX == null || draft.RegionDisplayColors == null ||
+            !Enum.IsDefined(draft.SelectedDifficulty) ||
             (draft.OriginLevelId != null && string.IsNullOrWhiteSpace(draft.OriginLevelId)))
             throw new InvalidDataException("Invalid incomplete manual draft.");
         ValidateDraftRegionIds(draft.RegionIds, draft.BoardSize);

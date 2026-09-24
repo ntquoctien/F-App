@@ -57,6 +57,53 @@ public sealed class Phase4FoundationTests : IDisposable
     }
 
     [Fact]
+    public void NewDraftStartsUnassignedAndSaveReopenPreservesSelectedDifficulty()
+    {
+        var draft = new ManualLevelDraft(5, "Difficulty");
+        Assert.Equal(ManualSelectedDifficulty.Unassigned, draft.SelectedDifficulty);
+
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R3);
+        Repo().CommitManual(ManualLevelDocumentMapper.CreateIncompleteCandidate(draft.Snapshot()));
+
+        var reopened = ManualLevelDraft.FromDocument(Assert.Single(Repo().ReadAll()));
+        Assert.Equal(ManualSelectedDifficulty.R3, reopened.SelectedDifficulty);
+    }
+
+    [Fact]
+    public void UnassignedDifficultyCannotCreateCompletedManualEvidence()
+    {
+        var draft = ValidDraft("U cannot finalize");
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.Unassigned);
+        var check = ManualLevelChecker.Check(draft.Snapshot(), []);
+
+        Assert.True(check.CanSave);
+        var error = Assert.Throws<InvalidOperationException>(() => ManualLevelDocumentMapper.CreateCandidate(check));
+        Assert.Equal("Select Difficulty R1–R4 before finalizing this level.", error.Message);
+    }
+
+    [Fact]
+    public void SaveCandidateAlwaysRemainsDraftEvenAfterAValidFullCheck()
+    {
+        var draft = ValidDraft("Save draft");
+        var candidate = ManualLevelDocumentMapper.CreateSaveCandidate(ManualLevelChecker.Check(draft.Snapshot(), []));
+
+        Assert.Equal(ManualCompletionStatus.Incomplete, candidate.ManualCompletionStatus);
+        Assert.NotNull(candidate.ManualDraft);
+        Assert.Null(candidate.ManualEvidence);
+    }
+
+    [Fact]
+    public void FinalizationUsesDesignerSelectedDifficultyRatherThanSuggestion()
+    {
+        var draft = ValidDraft("Selected R3");
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R3);
+        var completed = ManualLevelDocumentMapper.CreateCandidate(ManualLevelChecker.Check(draft.Snapshot(), []));
+
+        Assert.Equal(DifficultyRank.R3, completed.ManualEvidence!.Data.ActualDifficulty);
+        Assert.Equal(DifficultyRank.R3, completed.ManualEvidence.Data.TargetDifficulty);
+    }
+
+    [Fact]
     public void ManualBoardSizeAcceptsFiveAndTenAndRejectsFourAndEleven()
     {
         Assert.Equal(5, new ManualLevelDraft(5, "Minimum").BoardSize);
@@ -450,6 +497,7 @@ public sealed class Phase4FoundationTests : IDisposable
         var regions = SeededRegionGenerator.Generate(size, solution.SolutionCats, RegionStrategy.Irregular, 2, 10_000);
         Assert.Equal(SolutionGenerationStatus.Success, solution.Status); Assert.Equal(RegionGenerationStatus.Success, regions.Status);
         var draft = new ManualLevelDraft(size, name);
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R1);
         for (var region = 0; region < size; region++)
             draft.PaintStroke(Enumerable.Range(0, size * size).Where(cell => regions.RegionIds[cell] == region), region);
         foreach (var answer in solution.SolutionCats) draft.ToggleXAnswer(answer.Row * size + answer.Col);

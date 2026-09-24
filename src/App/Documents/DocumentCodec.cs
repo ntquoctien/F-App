@@ -67,6 +67,13 @@ public static class DocumentCodec
                     Enumerable.Range(0, size).Select(index => (JsonNode?)LevelDocument.DefaultRegionColor(index)).ToArray());
             }
             else node[nameof(LevelDocument.AutoRegionDisplayColors)] = null;
+            node[nameof(LevelDocument.SchemaVersion)] = 5;
+            version = 5;
+        }
+        if (version == 5)
+        {
+            var draft = node[nameof(LevelDocument.ManualDraft)]?.AsObject();
+            if (draft != null) draft[nameof(ManualDraftSnapshot.SelectedDifficulty)] = (int)ManualSelectedDifficulty.Unassigned;
             node[nameof(LevelDocument.SchemaVersion)] = LevelDocument.CurrentSchemaVersion;
             version = LevelDocument.CurrentSchemaVersion;
         }

@@ -106,7 +106,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     {
         if (result == ContentDialogResult.Secondary) return true;
         if (result != ContentDialogResult.Primary) return false;
-        await RunFullCheck(true);
+        await SaveDraftAsync();
         return draft.EditingLevelIndex != null && !draft.IsDirty;
     }
 
@@ -554,6 +554,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     private void BindDraft()
     {
         EditorMessage.IsOpen = false; latestCheck = null; interaction = new(draft); RegionMode.IsChecked = BrushTool.IsChecked = true;
+        SelectedDifficulty.SelectedIndex = (int)draft.SelectedDifficulty;
         ResizeTarget.Value = Math.Clamp(draft.BoardSize, ManualLevelDraft.MinimumSize, ManualLevelDraft.MaximumSize);
         UpdateResizeTargetState();
         display.HoverCell = null; display.Fit(); fitBoard = true; BoardEditor.Bind(interaction, display); RenderPalette(); ResizeBoard();
@@ -569,7 +570,10 @@ public sealed partial class ManualDesignerPanel : UserControl
         DirtyIcon.Symbol = unsaved ? Symbol.Edit : Symbol.Accept;
         DirtyChanged?.Invoke(unsaved);
         UndoButton.IsEnabled = draft.CanUndo && !checking; RedoButton.IsEnabled = draft.CanRedo && !checking;
-        ZoomText.Text = $"{display.Zoom:P0}"; BoardEditor.ShowIssues(shownIssues); RenderValidation(live); RenderSelected();
+        ZoomText.Text = $"{display.Zoom:P0}";
+        SuggestedDifficultyText.Text = latestCheck?.Human?.Status.ToString() == "Solved"
+            ? $"Suggested: {latestCheck.Human.ActualDifficulty}" : latestCheck == null ? "Suggested: run Full Check" : "Suggested: Unable to evaluate";
+        BoardEditor.ShowIssues(shownIssues); RenderValidation(live); RenderSelected();
     }
     private void RenderValidation(IReadOnlyList<ManualValidationIssue> issues)
     {
@@ -1006,8 +1010,24 @@ public sealed partial class ManualDesignerPanel : UserControl
         if (target < 0) return; BoardEditor.FocusCell(target); BoardEditor.Focus(FocusState.Programmatic);
     }
     private async void CheckLevel(object sender, RoutedEventArgs e) => await RunFullCheck(false);
-    private async void SaveLevel(object sender, RoutedEventArgs e) => await RunFullCheck(true);
-    private async Task RunFullCheck(bool save)
+    private async void FinalizeLevel(object sender, RoutedEventArgs e) => await RunFullCheck(true);
+    private async void SaveDraft(object sender, RoutedEventArgs e) => await SaveDraftAsync();
+    private async Task SaveDraftAsync()
+    {
+        if (checking) return; checking = true; IsEnabled = false;
+        var workspace = WorkspacePath(); var current = draft;
+        try
+        {
+            var saved = await Task.Run(() => new DocumentRepository(workspace).CommitManual(ManualLevelDocumentMapper.CreateIncompleteCandidate(current.Snapshot(), current.OriginLevelId), current.EditingLevelIndex));
+            if (draft != current) return;
+            savedIncomplete = true; draft = ManualLevelDraft.FromDocument(saved); LevelName.Text = draft.DisplayName; BindDraft();
+            if (RepositoryChanged != null) await RepositoryChanged();
+            ShowIncompleteDraftSaved(saved, workspace);
+        }
+        catch (Exception ex) { ShowError(ex); }
+        finally { checking = false; IsEnabled = true; Render(); }
+    }
+    private async Task RunFullCheck(bool finalize)
     {
         if (checking) return; checking = true; IsEnabled = false;
         var workspace = WorkspacePath();
@@ -1018,7 +1038,7 @@ public sealed partial class ManualDesignerPanel : UserControl
             var result = await Task.Run(() =>
             {
                 var repo = new DocumentRepository(workspace); var documents = repo.ReadAll(); var check = ManualLevelChecker.Check(snapshot, documents, current.EditingLevelIndex);
-                LevelDocument? saved = null; if (save) saved = repo.CommitManual(ManualLevelDocumentMapper.CreateSaveCandidate(check, current.OriginLevelId), current.EditingLevelIndex);
+                LevelDocument? saved = null; if (finalize) saved = repo.CommitManual(ManualLevelDocumentMapper.CreateCandidate(check, current.OriginLevelId), current.EditingLevelIndex);
                 return (check, saved);
             });
             if (draft != current || draft.Version != snapshot.Version) { ShowWarning("The draft changed during Full Check. Run it again."); return; }
@@ -1052,7 +1072,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     }
     private void ShowFullCheckPassed()
     {
-        EditorMessage.Title = "Full Check passed"; EditorMessage.Message = "The level is ready to save.";
+        EditorMessage.Title = "Full Check passed"; EditorMessage.Message = "The level is ready to finalize after selecting R1–R4.";
         EditorMessage.Severity = InfoBarSeverity.Success; EditorMessage.IsOpen = true;
     }
     private void ShowPersistedRefreshError(LevelDocument saved, string workspace, Exception ex)
@@ -1062,6 +1082,11 @@ public sealed partial class ManualDesignerPanel : UserControl
         EditorMessage.Severity = InfoBarSeverity.Error; EditorMessage.IsOpen = true; LocalPreferences.Log(ex.ToString());
     }
     private void ShowWarning(string message) { EditorMessage.Title = "Manual Designer"; EditorMessage.Message = message; EditorMessage.Severity = InfoBarSeverity.Warning; EditorMessage.IsOpen = true; }
+    private void DifficultySelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!initialized || SelectedDifficulty.SelectedIndex < 0) return;
+        draft.SetSelectedDifficulty((ManualSelectedDifficulty)SelectedDifficulty.SelectedIndex); Render();
+    }
     private async void PanelKeyDown(object sender, KeyRoutedEventArgs e)
     {
         var focused = FocusManager.GetFocusedElement(XamlRoot); if (focused is TextBox or NumberBox) return;
@@ -1070,7 +1095,7 @@ public sealed partial class ManualDesignerPanel : UserControl
         if (control && e.Key == VirtualKey.Z) { if (shift) Redo(sender, e); else Undo(sender, e); e.Handled = true; }
         else if (control && e.Key == VirtualKey.Y) { Redo(sender, e); e.Handled = true; }
         else if (control && e.Key == VirtualKey.Enter) { await RunFullCheck(false); e.Handled = true; }
-        else if (control && e.Key == VirtualKey.S) { await RunFullCheck(true); e.Handled = true; }
+        else if (control && e.Key == VirtualKey.S) { await SaveDraftAsync(); e.Handled = true; }
         else if (e.Key is VirtualKey.Number1 or VirtualKey.Number2 or VirtualKey.Number3)
         {
             new[] { RegionMode, XMode, ClueMode }[(int)(e.Key - VirtualKey.Number1)].IsChecked = true; e.Handled = true;

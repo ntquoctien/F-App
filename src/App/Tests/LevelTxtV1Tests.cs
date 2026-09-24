@@ -107,6 +107,7 @@ public sealed class LevelTxtV1Tests : IDisposable
     private LevelDocument Manual(bool withClue)
     {
         var draft = ValidManualDraft();
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R1);
         draft.SetRegionColor(0, "#01020304");
         if (withClue) draft.ToggleClueX(draft.Snapshot().XAnswers[0]);
         var check = ManualLevelChecker.Check(draft.Snapshot(), []);

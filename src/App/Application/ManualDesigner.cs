@@ -17,7 +17,8 @@ public sealed record ManualLevelDraftSnapshot(
     int[] XAnswers,
     int[] ClueX,
     string[] RegionDisplayColors,
-    long Version);
+    long Version,
+    ManualSelectedDifficulty SelectedDifficulty = ManualSelectedDifficulty.Unassigned);
 
 public sealed record ManualResizeImpact(
     int CurrentSize,
@@ -31,7 +32,7 @@ public sealed record ManualResizeImpact(
 
 internal sealed record ManualStateImage(
     string DisplayName, int BoardSize, int[] RegionIds, int[] XAnswers, int[] ClueX,
-    string[] RegionDisplayColors);
+    string[] RegionDisplayColors, ManualSelectedDifficulty SelectedDifficulty);
 
 internal sealed record ManualEditCommand(
     string Description, ManualStateImage Before, ManualStateImage After);
@@ -54,6 +55,7 @@ public sealed class ManualLevelDraft
     public int? EditingLevelIndex { get; }
     public string? OriginLevelId { get; }
     public long Version { get; private set; }
+    public ManualSelectedDifficulty SelectedDifficulty { get; private set; }
     public bool CanUndo => undo.Count > 0;
     public bool CanRedo => redo.Count > 0;
     public bool IsDirty => !Same(Capture(), saved);
@@ -63,10 +65,12 @@ public sealed class ManualLevelDraft
 
     public ManualLevelDraft(int boardSize, string displayName)
         : this(boardSize, displayName, Enumerable.Repeat(-1, CheckedCells(boardSize)).ToArray(),
-            [], [], Enumerable.Range(0, boardSize).Select(LevelDocument.DefaultRegionColor).ToArray(), null, null) { }
+            [], [], Enumerable.Range(0, boardSize).Select(LevelDocument.DefaultRegionColor).ToArray(), null, null,
+            ManualSelectedDifficulty.Unassigned) { }
 
     private ManualLevelDraft(int boardSize, string displayName, int[] regionIds, IEnumerable<int> answers,
-        IEnumerable<int> clues, string[] regionColors, int? editingLevelIndex, string? originLevelId)
+        IEnumerable<int> clues, string[] regionColors, int? editingLevelIndex, string? originLevelId,
+        ManualSelectedDifficulty selectedDifficulty)
     {
         _ = CheckedCells(boardSize);
         if (regionIds.Length != boardSize * boardSize) throw new ArgumentException("Region array does not match board size.");
@@ -75,6 +79,8 @@ public sealed class ManualLevelDraft
         xAnswers = answers.ToHashSet(); clueX = clues.ToHashSet();
         colors = regionColors.Select(RegionColor.Normalize).ToArray();
         EditingLevelIndex = editingLevelIndex; OriginLevelId = originLevelId;
+        if (!Enum.IsDefined(selectedDifficulty)) throw new ArgumentOutOfRangeException(nameof(selectedDifficulty));
+        SelectedDifficulty = selectedDifficulty;
         EnsureCellSet(xAnswers); EnsureCellSet(clueX);
         if (!clueX.IsSubsetOf(xAnswers)) throw new ArgumentException("Clue X must be a subset of X Answers.");
         saved = Capture();
@@ -89,7 +95,7 @@ public sealed class ManualLevelDraft
             return new(rawSize, asCopy ? document.DisplayName + " Copy" : document.DisplayName,
                 raw.RegionIds, raw.XAnswers.Select(cell => cell.Row * rawSize + cell.Col),
                 raw.ClueX.Select(cell => cell.Row * rawSize + cell.Col), raw.RegionDisplayColors.ToArray(),
-                asCopy ? null : document.LevelIndex, asCopy ? document.LevelId : raw.OriginLevelId);
+                asCopy ? null : document.LevelIndex, asCopy ? document.LevelId : raw.OriginLevelId, raw.SelectedDifficulty);
         }
         var data = document.GetData(); var size = data.BoardSize.x;
         var colors = document.ManualEvidence?.RegionDisplayColors?.ToArray() ??
@@ -97,7 +103,8 @@ public sealed class ManualLevelDraft
         return new(size, asCopy ? document.DisplayName + " Copy" : document.DisplayName,
             data.RegionIds.ToArray(), data.SolutionCats.Select(c => c.Row * size + c.Col),
             data.InitialCats.Select(c => c.Row * size + c.Col), colors,
-            asCopy ? null : document.LevelIndex, asCopy ? document.LevelId : document.ManualEvidence?.OriginLevelId);
+            asCopy ? null : document.LevelIndex, asCopy ? document.LevelId : document.ManualEvidence?.OriginLevelId,
+            (ManualSelectedDifficulty)data.ActualDifficulty);
     }
 
     public int RegionAt(int cellIndex) { CheckCell(cellIndex); return regions[cellIndex]; }
@@ -110,6 +117,11 @@ public sealed class ManualLevelDraft
     }
 
     public void SetDisplayName(string value) => Execute("Rename level", () => DisplayName = value ?? "");
+    public void SetSelectedDifficulty(ManualSelectedDifficulty value)
+    {
+        if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+        Execute("Set level difficulty", () => SelectedDifficulty = value);
+    }
     public void SetRegionColor(int regionId, string color)
     {
         if (regionId < 0 || regionId >= BoardSize) throw new ArgumentOutOfRangeException(nameof(regionId));
@@ -261,7 +273,7 @@ public sealed class ManualLevelDraft
     }
     public void MarkSaved() { saved = Capture(); }
     public ManualLevelDraftSnapshot Snapshot() => new(DisplayName, BoardSize, (int[])regions.Clone(),
-        xAnswers.Order().ToArray(), clueX.Order().ToArray(), (string[])colors.Clone(), Version);
+        xAnswers.Order().ToArray(), clueX.Order().ToArray(), (string[])colors.Clone(), Version, SelectedDifficulty);
 
     private void Execute(string description, Action edit)
     {
@@ -272,15 +284,17 @@ public sealed class ManualLevelDraft
         redo.Clear(); Version++;
     }
     private ManualStateImage Capture() => new(DisplayName, BoardSize, (int[])regions.Clone(), xAnswers.Order().ToArray(),
-        clueX.Order().ToArray(), (string[])colors.Clone());
+        clueX.Order().ToArray(), (string[])colors.Clone(), SelectedDifficulty);
     private void Restore(ManualStateImage image)
     {
         DisplayName = image.DisplayName; BoardSize = image.BoardSize; regions = (int[])image.RegionIds.Clone();
         xAnswers = image.XAnswers.ToHashSet(); clueX = image.ClueX.ToHashSet(); colors = (string[])image.RegionDisplayColors.Clone();
+        SelectedDifficulty = image.SelectedDifficulty;
     }
     private static bool Same(ManualStateImage a, ManualStateImage b) => a.DisplayName == b.DisplayName && a.BoardSize == b.BoardSize &&
         a.RegionIds.SequenceEqual(b.RegionIds) && a.XAnswers.SequenceEqual(b.XAnswers) &&
-        a.ClueX.SequenceEqual(b.ClueX) && a.RegionDisplayColors.SequenceEqual(b.RegionDisplayColors);
+        a.ClueX.SequenceEqual(b.ClueX) && a.RegionDisplayColors.SequenceEqual(b.RegionDisplayColors) &&
+        a.SelectedDifficulty == b.SelectedDifficulty;
     private static int CheckedCells(int size)
     {
         if (size is < MinimumSize or > MaximumSize) throw new ArgumentOutOfRangeException(nameof(size), "Manual board size must be 5–10.");
@@ -411,7 +425,7 @@ public sealed class ManualCheckResult
     public string Signature { get; init; } = "";
     public DateTimeOffset CheckedUtc { get; init; }
     public bool CanSave => Data != null && Exact?.Status == SolutionCountStatus.Unique &&
-        Human?.Status == HumanSolveStatus.Solved && !Issues.Any(issue => issue.Severity == ManualIssueSeverity.Error);
+        !Issues.Any(issue => issue.Severity == ManualIssueSeverity.Error);
 }
 
 public static class ManualLevelChecker
@@ -453,18 +467,18 @@ public static class ManualLevelChecker
         if (!structural.IsValid) return Failed();
         cancellationToken.ThrowIfCancellationRequested();
         var human = HumanLogicSolver.Solve(n, draft.RegionIds, DifficultyRank.R4, limits);
-        if (human.Status != HumanSolveStatus.Solved)
+        LevelEvaluation? evaluation = null;
+        var suggested = DifficultyRank.R1;
+        if (human.Status == HumanSolveStatus.Solved)
         {
-            issues.Add(new(ManualIssueSeverity.Error, "Human." + human.Status,
-                "Human Solver could not establish an R1–R4 solution: " + human.Status + "."));
-            return Failed(exact, human);
+            suggested = human.ActualDifficulty; evaluation = LevelQualityEvaluator.Evaluate(n, draft.RegionIds, human, true);
+            if (evaluation.QualityScore < .6f) issues.Add(new(ManualIssueSeverity.Warning, "Quality.Low", "Quality score is below 0.60."));
+            if (evaluation.RegionShapeScore < .4f) issues.Add(new(ManualIssueSeverity.Warning, "Shape.Low", "Region shape score is below 0.40."));
+            if (evaluation.DiversityScore < .25f) issues.Add(new(ManualIssueSeverity.Warning, "Diversity.Low", "Diversity score is below 0.25."));
         }
-        var evaluation = LevelQualityEvaluator.Evaluate(n, draft.RegionIds, human, true);
-        if (evaluation.QualityScore < .6f) issues.Add(new(ManualIssueSeverity.Warning, "Quality.Low", "Quality score is below 0.60."));
-        if (evaluation.RegionShapeScore < .4f) issues.Add(new(ManualIssueSeverity.Warning, "Shape.Low", "Region shape score is below 0.40."));
-        if (evaluation.DiversityScore < .25f) issues.Add(new(ManualIssueSeverity.Warning, "Diversity.Low", "Diversity score is below 0.25."));
-        var data = new GeneratedLevelData(new(n, n), draft.RegionIds, answers, human.ActualDifficulty,
-            LevelDifficultyScale.ToSdkCompatibility(human.ActualDifficulty), 0, human.ActualDifficulty,
+        else issues.Add(new(ManualIssueSeverity.Warning, "Difficulty.Unavailable", "Suggested Difficulty is unavailable."));
+        var data = new GeneratedLevelData(new(n, n), draft.RegionIds, answers, suggested,
+            LevelDifficultyScale.ToSdkCompatibility(suggested), 0, suggested,
             initialCats: clues);
         var signature = ExactDuplicateDetector.BuildCanonicalSignature(n, draft.RegionIds, answers);
         if (repositoryDocuments.Any(document => !document.IsIncompleteManual && document.LevelIndex != exceptIndex && document.GetDuplicateSignature() == signature))
@@ -484,7 +498,7 @@ public static class ManualLevelDocumentMapper
     public static LevelDocument CreateSaveCandidate(ManualCheckResult check, string? originLevelId = null)
     {
         ArgumentNullException.ThrowIfNull(check);
-        return check.CanSave ? CreateCandidate(check, originLevelId) : CreateIncompleteCandidate(check.Draft, originLevelId);
+        return CreateIncompleteCandidate(check.Draft, originLevelId);
     }
 
     public static LevelDocument CreateIncompleteCandidate(ManualLevelDraftSnapshot draft, string? originLevelId = null)
@@ -502,7 +516,8 @@ public static class ManualLevelDocumentMapper
                 BoardSize = size, RegionIds = draft.RegionIds.ToArray(),
                 XAnswers = draft.XAnswers.Select(cell => new CellPositionSnapshot { Row = cell / size, Col = cell % size }).ToList(),
                 ClueX = draft.ClueX.Select(cell => new CellPositionSnapshot { Row = cell / size, Col = cell % size }).ToList(),
-                RegionDisplayColors = draft.RegionDisplayColors.Select(RegionColor.Normalize).ToList(), OriginLevelId = originLevelId
+                RegionDisplayColors = draft.RegionDisplayColors.Select(RegionColor.Normalize).ToList(),
+                SelectedDifficulty = draft.SelectedDifficulty, OriginLevelId = originLevelId
             }
         };
     }
@@ -511,6 +526,11 @@ public static class ManualLevelDocumentMapper
     {
         ArgumentNullException.ThrowIfNull(check);
         if (!check.CanSave) throw new InvalidOperationException("Manual level must pass Full Check before mapping.");
+        if (check.Draft.SelectedDifficulty is < ManualSelectedDifficulty.R1 or > ManualSelectedDifficulty.R4)
+            throw new InvalidOperationException("Select Difficulty R1–R4 before finalizing this level.");
+        var selected = (DifficultyRank)check.Draft.SelectedDifficulty;
+        var data = DocumentCodec.Project<GeneratedLevelDataSnapshot>(check.Data!);
+        data.ActualDifficulty = data.TargetDifficulty = data.DifficultyRank = selected;
         var now = DateTimeOffset.UtcNow;
         return new()
         {
@@ -520,15 +540,15 @@ public static class ManualLevelDocumentMapper
             ManualCompletionStatus = ManualCompletionStatus.Complete, ManualDraft = null, ReviewStatus = ReviewStatus.Unreviewed, Tags = [],
             ManualEvidence = new()
             {
-                Data = DocumentCodec.Project<GeneratedLevelDataSnapshot>(check.Data!),
+                Data = data,
                 Exact = new()
                 {
                     Status = check.Exact!.Status, SolutionCount = check.Exact.SolutionCount,
                     NodesVisited = check.Exact.NodesVisited, ReachedSolutionCap = check.Exact.ReachedSolutionCap,
                     UniqueSolution = check.Exact.UniqueSolution.Select(cell => new CellPositionSnapshot { Row = cell.Row, Col = cell.Col }).ToList()
                 },
-                HumanSolve = DocumentCodec.Project<HumanSolveResultSnapshot>(check.Human!),
-                Evaluation = DocumentCodec.Project<LevelEvaluationSnapshot>(check.Evaluation!),
+                HumanSolve = check.Human?.Status == HumanSolveStatus.Solved ? DocumentCodec.Project<HumanSolveResultSnapshot>(check.Human) : null,
+                Evaluation = check.Human?.Status == HumanSolveStatus.Solved && check.Evaluation != null ? DocumentCodec.Project<LevelEvaluationSnapshot>(check.Evaluation) : null,
                 Signature = check.Signature, RegionDisplayColors = check.Draft.RegionDisplayColors.Select(RegionColor.Normalize).ToList(),
                 CheckedUtc = check.CheckedUtc, OriginLevelId = originLevelId!
             }

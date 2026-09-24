@@ -53,6 +53,8 @@
     <NumberBox x:Name="ResizeTarget" Width="100" Header="Board Size" Minimum="5" Maximum="10" SmallChange="1" SpinButtonPlacementMode="Compact" ValidationMode="Disabled" ValueChanged="ResizeTargetChanged" AutomationProperties.Name="Proposed Board Size"/>
     <TextBlock x:Name="TargetBoardDimensions" VerticalAlignment="Center" FontWeight="SemiBold" MinWidth="48"/>
     <Button x:Name="HeaderResizeButton" Content="Resize" Click="BeginResize" VerticalAlignment="Bottom" IsEnabled="False" ToolTipService.ToolTip="Preview and apply Board resize"/>
+    <ComboBox x:Name="SelectedDifficulty" Width="132" Header="Level Difficulty" VerticalAlignment="Bottom" SelectionChanged="DifficultySelectionChanged"><ComboBoxItem Content="U"/><ComboBoxItem Content="R1"/><ComboBoxItem Content="R2"/><ComboBoxItem Content="R3"/><ComboBoxItem Content="R4"/></ComboBox>
+    <TextBlock x:Name="SuggestedDifficultyText" VerticalAlignment="Bottom" Opacity=".72" MinWidth="150"/>
    </StackPanel>
    <StackPanel x:Name="HeaderCounters" Grid.Column="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
     <TextBlock x:Name="BoardCounter"/><TextBlock x:Name="RegionCounter"/><TextBlock x:Name="XCounter"/><TextBlock x:Name="ClueCounter"/>
@@ -161,7 +163,7 @@
   </ScrollViewer>
   <ScrollViewer x:Name="BottomCommandScroller" Grid.Row="2" HorizontalScrollBarVisibility="Auto" HorizontalScrollMode="Enabled" VerticalScrollBarVisibility="Disabled" VerticalScrollMode="Disabled">
    <Grid x:Name="BottomCommandBar" ColumnSpacing="8">
-    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
    <Button x:Name="UndoButton" Click="Undo" ToolTipService.ToolTip="Undo (Ctrl+Z)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Undo"/><TextBlock x:Name="UndoText" Text="Undo"/></StackPanel></Button>
    <Button x:Name="RedoButton" Grid.Column="1" Click="Redo" ToolTipService.ToolTip="Redo (Ctrl+Y)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Redo"/><TextBlock x:Name="RedoText" Text="Redo"/></StackPanel></Button>
    <Button Grid.Column="2" Click="Fit" ToolTipService.ToolTip="Fit board (0)"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="FullScreen"/><TextBlock x:Name="FitText" Text="Fit to View"/></StackPanel></Button>
@@ -170,7 +172,8 @@
    <TextBlock x:Name="ZoomText" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     <Button x:Name="ValidationSummaryButton" Grid.Column="6" Tag="Validation" Click="ManualSectionChanged" ToolTipService.ToolTip="Open Validation Inspector"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Important"/><TextBlock x:Name="ValidationSummaryText"/></StackPanel></Button>
     <Button x:Name="CheckButton" Grid.Column="7" Click="CheckLevel" ToolTipService.ToolTip="Check Level" AutomationProperties.Name="Check Level"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Find"/><TextBlock Text="Check Level"/></StackPanel></Button>
-    <Button x:Name="SaveButton" Grid.Column="8" Click="SaveLevel" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="Save" AutomationProperties.Name="Save"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save"/></StackPanel></Button>
+    <Button x:Name="SaveButton" Grid.Column="8" Click="SaveDraft" ToolTipService.ToolTip="Save Draft" AutomationProperties.Name="Save Draft"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save Draft"/></StackPanel></Button>
+    <Button x:Name="FinalizeButton" Grid.Column="9" Click="FinalizeLevel" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="Finalize" AutomationProperties.Name="Finalize"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Accept"/><TextBlock Text="Finalize"/></StackPanel></Button>
   </Grid>
   </ScrollViewer>
   <InfoBar x:Name="EditorMessage" Grid.RowSpan="3" Width="440" MaxWidth="440" Margin="0,4,4,0"

@@ -93,6 +93,7 @@ public sealed class LevelTxtV1E2EFixtureTests : IDisposable
         var solution = CatSolutionGenerator.Generate(5, 2, new SolverLimits(4_000_000, 5));
         var regions = SeededRegionGenerator.Generate(5, solution.SolutionCats, RegionStrategy.Irregular, 2, 10_000);
         var draft = new ManualLevelDraft(5, "TXT V1 E2E Manual");
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R2);
         for (var region = 0; region < 5; region++) draft.PaintStroke(Enumerable.Range(0, 25).Where(cell => regions.RegionIds[cell] == region), region);
         foreach (var answer in solution.SolutionCats) draft.ToggleXAnswer(answer.Row * 5 + answer.Col);
         draft.ToggleClueX(solution.SolutionCats[0].Row * 5 + solution.SolutionCats[0].Col);
