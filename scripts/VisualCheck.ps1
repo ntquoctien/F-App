@@ -4,7 +4,9 @@ param(
     [int]$Height = 640,
     [switch]$StandardViewports,
     [switch]$AllScreens,
-    [switch]$NoBuild
+    [switch]$NoBuild,
+    [ValidateSet('none', 'selected', 'multi')][string]$LibraryState = 'none',
+    [string]$Workspace
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,10 +31,14 @@ New-Item -ItemType Directory -Force -Path $outputRoot | Out-Null
 
 foreach ($target in $screens) {
     foreach ($viewport in $viewports) {
-        $png = Join-Path $outputRoot ("{0}_{1}x{2}.png" -f $target, $viewport.Width, $viewport.Height)
+        $suffix = if ($target -eq 'Library' -and $LibraryState -ne 'none') { "_$LibraryState" } else { '' }
+        $png = Join-Path $outputRoot ("{0}{1}_{2}x{3}.png" -f $target, $suffix, $viewport.Width, $viewport.Height)
         $result = $png + '.result.txt'; $failure = $png + '.failure.txt'
         Remove-Item -LiteralPath $png, $result, $failure -Force -ErrorAction SilentlyContinue
-        $process = Start-Process -FilePath $exe -ArgumentList ('--visual-check --screen ' + $target + ' --width ' + $viewport.Width + ' --height ' + $viewport.Height + ' --output "' + $png + '" --exit') -WorkingDirectory (Split-Path $exe) -PassThru
+        $visualArgs = '--visual-check --screen ' + $target + ' --width ' + $viewport.Width + ' --height ' + $viewport.Height + ' --output "' + $png + '" --exit'
+        if ($target -eq 'Library') { $visualArgs += ' --library-state ' + $LibraryState }
+        if ($Workspace) { $visualArgs += ' --workspace "' + $Workspace + '"' }
+        $process = Start-Process -FilePath $exe -ArgumentList $visualArgs -WorkingDirectory (Split-Path $exe) -PassThru
         if (!$process.WaitForExit(30000)) { $process.Kill(); throw "Visual check timed out: $target $($viewport.Width)x$($viewport.Height) (PID $($process.Id))." }
         if ($process.ExitCode) { throw "Visual check exited $($process.ExitCode): $target $($viewport.Width)x$($viewport.Height)." }
         if (Test-Path -LiteralPath $failure) { throw [IO.File]::ReadAllText($failure) }

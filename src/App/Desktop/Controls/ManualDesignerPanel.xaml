@@ -9,7 +9,7 @@
    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
     <Border x:Name="ChoiceBorder" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6">
      <VisualStateManager.VisualStateGroups><VisualStateGroup x:Name="CheckStates">
-      <VisualState x:Name="Unchecked"/><VisualState x:Name="Checked"><VisualState.Setters><Setter Target="ChoiceBorder.Background" Value="{ThemeResource AccentFillColorSecondaryBrush}"/><Setter Target="ChoiceBorder.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}"/></VisualState.Setters></VisualState>
+      <VisualState x:Name="Unchecked"/><VisualState x:Name="Checked"><VisualState.Setters><Setter Target="ChoiceBorder.Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}"/><Setter Target="ChoiceBorder.BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}"/><Setter Target="ChoiceBorder.BorderThickness" Value="2"/></VisualState.Setters></VisualState>
      </VisualStateGroup></VisualStateManager.VisualStateGroups>
      <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"/>
     </Border>
@@ -26,7 +26,7 @@
    <VisualState x:Name="Wide"><VisualState.Setters>
     <Setter Target="HeaderNameColumn.Width" Value="Auto"/><Setter Target="HeaderCounters.(Grid.Row)" Value="0"/><Setter Target="HeaderCounters.(Grid.Column)" Value="1"/><Setter Target="HeaderCounters.(Grid.ColumnSpan)" Value="1"/>
     <Setter Target="BoardHost.(Grid.Row)" Value="1"/><Setter Target="BoardHost.(Grid.Column)" Value="0"/><Setter Target="BoardHost.(Grid.ColumnSpan)" Value="1"/>
-    <Setter Target="InspectorHost.(Grid.Row)" Value="1"/><Setter Target="InspectorHost.(Grid.Column)" Value="1"/><Setter Target="InspectorHost.(Grid.ColumnSpan)" Value="1"/><Setter Target="InspectorHost.Width" Value="300"/><Setter Target="InspectorHost.MaxHeight" Value="Infinity"/><Setter Target="InspectorColumn.Width" Value="Auto"/><Setter Target="InspectorRow.Height" Value="0"/>
+    <Setter Target="InspectorHost.(Grid.Row)" Value="1"/><Setter Target="InspectorHost.(Grid.Column)" Value="1"/><Setter Target="InspectorHost.(Grid.ColumnSpan)" Value="1"/><Setter Target="InspectorHost.Width" Value="280"/><Setter Target="InspectorHost.MaxHeight" Value="Infinity"/><Setter Target="InspectorColumn.Width" Value="Auto"/><Setter Target="InspectorRow.Height" Value="0"/>
     <Setter Target="ToolToolbar.(Grid.Row)" Value="0"/><Setter Target="ToolToolbar.(Grid.Column)" Value="1"/><Setter Target="ToolToolbar.(Grid.ColumnSpan)" Value="1"/><Setter Target="ReplaceTool.Visibility" Value="Visible"/><Setter Target="ClearMenuButton.Visibility" Value="Visible"/><Setter Target="CompactMoreButton.Visibility" Value="Collapsed"/>
    </VisualState.Setters></VisualState>
    <VisualState x:Name="Medium"><VisualState.Setters>
@@ -51,15 +51,15 @@
    <StackPanel x:Name="HeaderFields" Orientation="Horizontal" Spacing="8">
     <TextBox x:Name="LevelName" Width="260" Header="Level Name" LostFocus="NameCommitted"/>
     <NumberBox x:Name="ResizeTarget" Width="100" Header="Board Size" Minimum="5" Maximum="10" SmallChange="1" SpinButtonPlacementMode="Compact" ValidationMode="Disabled" ValueChanged="ResizeTargetChanged" AutomationProperties.Name="Proposed Board Size"/>
-    <TextBlock x:Name="TargetBoardDimensions" VerticalAlignment="Center" FontWeight="SemiBold" MinWidth="48"/>
+    <TextBlock x:Name="TargetBoardDimensions" VerticalAlignment="Bottom" FontWeight="SemiBold" MinWidth="48"/>
     <Button x:Name="HeaderResizeButton" Content="Resize" Click="BeginResize" VerticalAlignment="Bottom" IsEnabled="False" ToolTipService.ToolTip="Preview and apply Board resize"/>
     <ComboBox x:Name="SelectedDifficulty" Width="132" Header="Level Difficulty" VerticalAlignment="Bottom" SelectionChanged="DifficultySelectionChanged"><ComboBoxItem Content="U"/><ComboBoxItem Content="R1"/><ComboBoxItem Content="R2"/><ComboBoxItem Content="R3"/><ComboBoxItem Content="R4"/></ComboBox>
     <TextBlock x:Name="SuggestedDifficultyText" VerticalAlignment="Bottom" Opacity=".72" MinWidth="150"/>
    </StackPanel>
-   <StackPanel x:Name="HeaderCounters" Grid.Column="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+   <StackPanel x:Name="HeaderCounters" Grid.Column="1" Orientation="Horizontal" Spacing="16" HorizontalAlignment="Center" VerticalAlignment="Bottom">
     <TextBlock x:Name="BoardCounter"/><TextBlock x:Name="RegionCounter"/><TextBlock x:Name="XCounter"/><TextBlock x:Name="ClueCounter"/>
    </StackPanel>
-   <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+   <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
     <Border x:Name="DirtyBadge" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="10,5"><StackPanel Orientation="Horizontal" Spacing="5"><SymbolIcon x:Name="DirtyIcon" Symbol="Edit"/><TextBlock x:Name="DirtyText" Text="Unsaved"/></StackPanel></Border>
     <Button Click="NewLevel" ToolTipService.ToolTip="Create a new manual level"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Add"/><TextBlock Text="New"/></StackPanel></Button>
    </StackPanel>
@@ -106,7 +106,7 @@
      <local:ManualBoardEditor x:Name="BoardEditor" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     </ScrollViewer>
    </Border>
-   <Border x:Name="InspectorHost" Grid.Row="1" Grid.Column="1" Width="300" MinWidth="260" MaxWidth="320" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
+   <Border x:Name="InspectorHost" Grid.Row="1" Grid.Column="1" Width="280" MinWidth="260" MaxWidth="320" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="12">
     <Grid RowSpacing="8"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
      <Grid ColumnSpacing="8"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="InspectorTitle" Text="Palette" Style="{ThemeResource SubtitleTextBlockStyle}"/><Button x:Name="InspectorCloseButton" Grid.Column="1" Content="×" Tag="Closed" Click="ManualSectionChanged" AutomationProperties.Name="Close Inspector" Padding="8,2"/></Grid>
     <ScrollViewer x:Name="PalettePane" Grid.Row="1" VerticalScrollBarVisibility="Auto"><StackPanel Spacing="12" Padding="0,4,0,4">
@@ -172,12 +172,13 @@
    <TextBlock x:Name="ZoomText" Grid.Column="5" HorizontalAlignment="Center" VerticalAlignment="Center"/>
     <Button x:Name="ValidationSummaryButton" Grid.Column="6" Tag="Validation" Click="ManualSectionChanged" ToolTipService.ToolTip="Open Validation Inspector"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Important"/><TextBlock x:Name="ValidationSummaryText"/></StackPanel></Button>
     <Button x:Name="CheckButton" Grid.Column="7" Click="CheckLevel" ToolTipService.ToolTip="Check Level" AutomationProperties.Name="Check Level"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Find"/><TextBlock Text="Check Level"/></StackPanel></Button>
-    <Button x:Name="SaveButton" Grid.Column="8" Click="SaveDraft" ToolTipService.ToolTip="Save Draft" AutomationProperties.Name="Save Draft"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save Draft"/></StackPanel></Button>
+    <Button x:Name="SaveButton" Grid.Column="8" Click="SaveDraft" ToolTipService.ToolTip="Save Draft" AutomationProperties.Name="Save Draft" Background="#FFF7F9FC" Foreground="#FF1F2937" BorderBrush="#FFBAC7D8"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Save"/><TextBlock Text="Save Draft"/></StackPanel></Button>
     <Button x:Name="FinalizeButton" Grid.Column="9" Click="FinalizeLevel" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="Finalize" AutomationProperties.Name="Finalize"><StackPanel Orientation="Horizontal" Spacing="6"><SymbolIcon Symbol="Accept"/><TextBlock Text="Finalize"/></StackPanel></Button>
   </Grid>
   </ScrollViewer>
-  <InfoBar x:Name="EditorMessage" Grid.RowSpan="3" Width="440" MaxWidth="440" Margin="0,4,4,0"
-           HorizontalAlignment="Right" VerticalAlignment="Top" IsOpen="False" IsClosable="True"
+  <InfoBar x:Name="EditorMessage" Grid.Row="1" Width="400" MaxWidth="400" Margin="0,0,12,12"
+           HorizontalAlignment="Right" VerticalAlignment="Bottom" IsOpen="False" IsClosable="True" Closed="EditorMessageClosed"
+           Background="#FFF7F9FC" Foreground="#FF1F2937" BorderBrush="#FFBAC7D8" BorderThickness="1"
            Canvas.ZIndex="100" AutomationProperties.Name="Manual Designer status"/>
  </Grid>
 </UserControl>

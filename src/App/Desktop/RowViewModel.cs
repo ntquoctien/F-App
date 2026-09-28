@@ -10,7 +10,7 @@ public sealed class RowViewModel : INotifyPropertyChanged
     public int Ordinal { get; init; }
     public int Index { get; init; }
     public int Seed { get; init; }
-    public string Title => $"Level {Index}";
+    public string Title => $"Request index {Index}";
     public int[] Sizes { get; } = [6, 7, 8, 9, 10, 11, 12];
     public DifficultyRank[] Tiers { get; } = [DifficultyRank.R1, DifficultyRank.R2, DifficultyRank.R3, DifficultyRank.R4];
     private int size;
@@ -31,16 +31,18 @@ public sealed class RowViewModel : INotifyPropertyChanged
 public sealed class RepositoryItem(LevelDocument document)
 {
     public LevelDocument Document { get; } = document;
-    public string Title => $"{Document.LevelId}  ·  {Document.DisplayName}";
+    public string Title => Document.DisplayName;
+    public string Identity => "ID: " + Document.LevelId;
     public string Subtitle => $"{Document.GetData().BoardSize.x} × {Document.GetData().BoardSize.y}  ·  {Document.GetData().ActualDifficulty}  ·  {Document.GetBlueprintFamily()}";
-    public override string ToString() => Title;
+    public override string ToString() => Title + "\n" + Identity;
 }
 
 public sealed class LibraryItemViewModel(LibraryIndexEntry entry)
 {
     public LibraryIndexEntry Entry { get; } = entry;
     public string Completion => Entry.ManualCompletionStatus == ManualCompletionStatus.Incomplete ? "Incomplete draft" : "Complete";
-    public string Title => $"{Entry.LevelId}  ·  {Entry.DisplayName}";
+    public string Title => Entry.PrimaryName;
+    public string Identity => Entry.SecondaryIdentity;
     public string Subtitle => $"{Entry.Width} × {Entry.Height}  ·  target {Entry.TargetDifficulty} / actual {Entry.ActualDifficulty}  ·  {Entry.BlueprintFamily}";
     public string Scores => Entry.ManualCompletionStatus == ManualCompletionStatus.Incomplete
         ? "Incomplete draft · Manual"

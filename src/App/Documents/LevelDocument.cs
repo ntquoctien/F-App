@@ -13,8 +13,11 @@ public sealed class LevelDocument
 {
     public const int CurrentSchemaVersion = 6;
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
+    // Repository slot used to allocate the ID and JSON filename; not gameplay progression order.
     public int LevelIndex { get; set; }
+    // Stable repository/export identity. Its numeric suffix is not a gameplay level number.
     public string LevelId { get; set; } = "";
+    // Editable designer-facing level name.
     public string DisplayName { get; set; } = "";
     public int Revision { get; set; } = 1;
     public DateTimeOffset CreatedUtc { get; set; }
@@ -166,10 +169,12 @@ public sealed class LevelDocument
             throw new InvalidDataException("Invalid incomplete manual draft.");
         ValidateDraftRegionIds(draft.RegionIds, draft.BoardSize);
         ValidateRegionDisplayColors(draft.RegionDisplayColors, draft.BoardSize);
+        if (draft.XAnswers.Any(cell => cell.Row < 0 || cell.Row >= draft.BoardSize || cell.Col < 0 || cell.Col >= draft.BoardSize) ||
+            draft.ClueX.Any(cell => cell.Row < 0 || cell.Row >= draft.BoardSize || cell.Col < 0 || cell.Col >= draft.BoardSize))
+            throw new InvalidDataException("Invalid incomplete manual draft.");
         var answers = draft.XAnswers.Select(CellKey).ToArray(); var clues = draft.ClueX.Select(CellKey).ToArray();
         if (answers.Distinct().Count() != answers.Length || clues.Distinct().Count() != clues.Length ||
-            answers.Any(cell => cell < 0 || cell >= draft.BoardSize * draft.BoardSize) ||
-            clues.Any(cell => cell < 0 || cell >= draft.BoardSize * draft.BoardSize) || !clues.All(answers.Contains))
+            !clues.All(answers.Contains))
             throw new InvalidDataException("Invalid incomplete manual draft.");
     }
     private void RequireComplete()

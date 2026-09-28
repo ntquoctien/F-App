@@ -29,6 +29,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     private double fittedGridSize;
     private string? responsiveState;
     private ManualCheckResult? latestCheck;
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer notificationTimer;
     public bool IsChecking => checking;
     private IReadOnlyList<ManualValidationIssue> shownIssues = [];
     private IReadOnlyList<ManualValidationIssue> liveIssues = [], fullCheckIssues = [];
@@ -40,6 +41,8 @@ public sealed partial class ManualDesignerPanel : UserControl
     public ManualDesignerPanel()
     {
         InitializeComponent(); interaction = new(draft); palette = new(LocalPreferences.Load().CustomRegionColors);
+        notificationTimer = DispatcherQueue.CreateTimer(); notificationTimer.Interval = TimeSpan.FromSeconds(10);
+        notificationTimer.Tick += (_, _) => { notificationTimer.Stop(); EditorMessage.IsOpen = false; };
         BoardEditor.DraftChanged += Render; BoardEditor.RegionPicked += region => { RenderPalette(); Render(); };
         BoardEditor.HoverChanged += RenderHover; BoardEditor.InteractionFailed += ShowError;
         initialized = true; LevelName.Text = draft.DisplayName; BindDraft();
@@ -280,13 +283,14 @@ public sealed partial class ManualDesignerPanel : UserControl
         if (!await ResolveUnsavedResultAsync(ContentDialogResult.Primary)) throw new Exception("Unsaved guard did not release the pending action after a successful Save.");
         if (draft.EditingLevelIndex == null || draft.IsDirty) throw new Exception("Manual UI save failed: " + EditorMessage.Message);
         await Task.Delay(50);
-        if (!EditorMessage.IsOpen || EditorMessage.Severity != InfoBarSeverity.Success || EditorMessage.Title?.ToString() != "Level saved successfully")
-            throw new Exception("Successful Save did not show the approved non-blocking success feedback.");
+        if (!EditorMessage.IsOpen || EditorMessage.Severity != InfoBarSeverity.Informational || EditorMessage.Title?.ToString() != "Draft saved — Incomplete")
+            throw new Exception("Save Draft did not show the approved non-blocking draft feedback.");
         if (Math.Abs(BoardHost.ActualHeight - boardHeightBeforeSaveFeedback) > .5)
             throw new Exception("Save feedback changed the Board workspace measurement.");
         await CaptureAsync(EditorRoot, Path.Combine(workspace, "manual-save-success.png"));
         var callbacks = RepositoryChanged;
-        draft.SetDisplayName("Manual UI saved after refresh failure"); LevelName.Text = draft.DisplayName; Render();
+        draft.SetDisplayName("Manual UI saved after refresh failure");
+        draft.SetSelectedDifficulty(ManualSelectedDifficulty.R1); LevelName.Text = draft.DisplayName; Render();
         RepositoryChanged = () => throw new InvalidOperationException("Simulated Library refresh failure.");
         try { await RunFullCheck(true); } finally { RepositoryChanged = callbacks; }
         var persistedAfterRefreshFailure = new DocumentRepository(workspace).ReadAll().Single(d => d.DisplayName == "Manual UI saved after refresh failure");
@@ -553,7 +557,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     }
     private void BindDraft()
     {
-        EditorMessage.IsOpen = false; latestCheck = null; interaction = new(draft); RegionMode.IsChecked = BrushTool.IsChecked = true;
+        notificationTimer.Stop(); EditorMessage.IsOpen = false; latestCheck = null; interaction = new(draft); RegionMode.IsChecked = BrushTool.IsChecked = true;
         SelectedDifficulty.SelectedIndex = (int)draft.SelectedDifficulty;
         ResizeTarget.Value = Math.Clamp(draft.BoardSize, ManualLevelDraft.MinimumSize, ManualLevelDraft.MaximumSize);
         UpdateResizeTargetState();
@@ -1031,7 +1035,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     {
         if (checking) return; checking = true; IsEnabled = false;
         var workspace = WorkspacePath();
-        var current = draft; var snapshot = current.Snapshot(); EditorMessage.IsOpen = true; EditorMessage.Severity = InfoBarSeverity.Informational; EditorMessage.Title = "Checking level"; EditorMessage.Message = "Exact and human solving are running in the background.";
+        var current = draft; var snapshot = current.Snapshot(); ShowNotification("Checking level", "Exact and human solving are running in the background.", InfoBarSeverity.Informational);
         RenderValidation(ManualLevelValidator.ValidateLive(snapshot));
         try
         {
@@ -1057,31 +1061,29 @@ public sealed partial class ManualDesignerPanel : UserControl
         catch (Exception ex) { ShowError(ex); }
         finally { checking = false; IsEnabled = true; Render(); }
     }
-    private void ShowError(Exception ex) { EditorMessage.Title = "Action could not complete"; EditorMessage.Message = ex.Message; EditorMessage.Severity = InfoBarSeverity.Error; EditorMessage.IsOpen = true; LocalPreferences.Log(ex.ToString()); }
+    private void ShowError(Exception ex) { ShowNotification("Action could not complete", ex.Message, InfoBarSeverity.Error); LocalPreferences.Log(ex.ToString()); }
     private void ShowSaveSuccess(LevelDocument saved, string workspace)
     {
-        EditorMessage.Title = "Level saved successfully";
-        EditorMessage.Message = $"{saved.DisplayName} ({saved.LevelId}) · {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}";
-        EditorMessage.Severity = InfoBarSeverity.Success; EditorMessage.IsOpen = true;
+        ShowNotification("Level saved successfully", $"{saved.DisplayName} (ID: {saved.LevelId}) · {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}", InfoBarSeverity.Success);
     }
     private void ShowIncompleteDraftSaved(LevelDocument saved, string workspace)
     {
-        EditorMessage.Title = "Draft saved — Incomplete";
-        EditorMessage.Message = $"{saved.DisplayName} ({saved.LevelId}) is saved at {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}. Resolve blocking validation issues and run Full Check before play or export.";
-        EditorMessage.Severity = InfoBarSeverity.Informational; EditorMessage.IsOpen = true;
+        ShowNotification("Draft saved — Incomplete", $"{saved.DisplayName} (ID: {saved.LevelId}) is saved at {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}. Resolve blocking validation issues and run Full Check before play or export.", InfoBarSeverity.Informational);
     }
     private void ShowFullCheckPassed()
     {
-        EditorMessage.Title = "Full Check passed"; EditorMessage.Message = "The level is ready to finalize after selecting R1–R4.";
-        EditorMessage.Severity = InfoBarSeverity.Success; EditorMessage.IsOpen = true;
+        ShowNotification("Full Check passed", "The level is ready to finalize after selecting R1–R4.", InfoBarSeverity.Success);
     }
     private void ShowPersistedRefreshError(LevelDocument saved, string workspace, Exception ex)
     {
-        EditorMessage.Title = "Level saved; Library refresh failed";
-        EditorMessage.Message = $"{saved.LevelId} is persisted at {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}. Reopen the workspace to refresh the UI. {ex.Message}";
-        EditorMessage.Severity = InfoBarSeverity.Error; EditorMessage.IsOpen = true; LocalPreferences.Log(ex.ToString());
+        ShowNotification("Level saved; Library refresh failed", $"ID: {saved.LevelId} is persisted at {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}. Reopen the workspace to refresh the UI. {ex.Message}", InfoBarSeverity.Error); LocalPreferences.Log(ex.ToString());
     }
-    private void ShowWarning(string message) { EditorMessage.Title = "Manual Designer"; EditorMessage.Message = message; EditorMessage.Severity = InfoBarSeverity.Warning; EditorMessage.IsOpen = true; }
+    private void ShowWarning(string message) => ShowNotification("Manual Designer", message, InfoBarSeverity.Warning);
+    private void ShowNotification(string title, string message, InfoBarSeverity severity)
+    {
+        notificationTimer.Stop(); EditorMessage.Title = title; EditorMessage.Message = message; EditorMessage.Severity = severity; EditorMessage.IsOpen = true; notificationTimer.Start();
+    }
+    private void EditorMessageClosed(InfoBar sender, InfoBarClosedEventArgs args) => notificationTimer.Stop();
     private void DifficultySelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!initialized || SelectedDifficulty.SelectedIndex < 0) return;

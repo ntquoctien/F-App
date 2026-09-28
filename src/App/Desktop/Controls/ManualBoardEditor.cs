@@ -163,7 +163,7 @@ public sealed class ManualBoardEditor : Canvas
         var pixelsWide = Math.Max(n, (int)Math.Round(size)); var pixels = new byte[pixelsWide * pixelsWide * 4];
         var unitPixels = (double)pixelsWide / n;
         var chrome = ActualTheme == ElementTheme.Dark ? Color.FromArgb(255, 225, 231, 239) : Color.FromArgb(255, 23, 34, 52);
-        var grid = ActualTheme == ElementTheme.Dark ? Color.FromArgb(100, 225, 231, 239) : Color.FromArgb(90, 35, 49, 72);
+        var grid = Colors.Black;
         void Pixel(int x, int y, Color color)
         {
             if ((uint)x >= pixelsWide || (uint)y >= pixelsWide) return;
@@ -195,7 +195,6 @@ public sealed class ManualBoardEditor : Canvas
             var x1 = (int)Math.Round((col + 1) * unitPixels); var y1 = (int)Math.Round((row + 1) * unitPixels);
             Fill(x0, y0, x1, y1, fill);
             if (display.ShowGrid) { Line(x0, y0, x1, y0, grid); Line(x0, y0, x0, y1, grid); }
-            if (invalid.Contains(index)) { Line(x0, y0, x1, y0, Colors.Red, 3); Line(x0, y0, x0, y1, Colors.Red, 3); Line(x0, y1 - 1, x1, y1 - 1, Colors.Red, 3); Line(x1 - 1, y0, x1 - 1, y1, Colors.Red, 3); }
             var isX = snapshot.XAnswers.Contains(index); var isClue = snapshot.ClueX.Contains(index);
             if (display.ShowXAnswers && isX)
             {
@@ -211,10 +210,10 @@ public sealed class ManualBoardEditor : Canvas
         {
             var index = row * n + col; var region = snapshot.RegionIds[index];
             var x0 = (int)Math.Round(col * unitPixels); var y0 = (int)Math.Round(row * unitPixels); var x1 = (int)Math.Round((col + 1) * unitPixels); var y1 = (int)Math.Round((row + 1) * unitPixels);
-            if (row == 0 || snapshot.RegionIds[index - n] != region) Line(x0, y0, x1, y0, chrome, 3);
-            if (col == 0 || snapshot.RegionIds[index - 1] != region) Line(x0, y0, x0, y1, chrome, 3);
-            if (row == n - 1) Line(x0, y1 - 1, x1, y1 - 1, chrome, 3);
-            if (col == n - 1) Line(x1 - 1, y0, x1 - 1, y1, chrome, 3);
+            if (row == 0 || snapshot.RegionIds[index - n] != region) Line(x0, y0, x1, y0, Colors.Black);
+            if (col == 0 || snapshot.RegionIds[index - 1] != region) Line(x0, y0, x0, y1, Colors.Black);
+            if (row == n - 1) Line(x0, y1 - 1, x1, y1 - 1, Colors.Black);
+            if (col == n - 1) Line(x1 - 1, y0, x1 - 1, y1, Colors.Black);
         }
         var bitmap = new WriteableBitmap(pixelsWide, pixelsWide); using (var stream = bitmap.PixelBuffer.AsStream()) stream.Write(pixels); bitmap.Invalidate();
         var image = new Image { Source = bitmap, Width = size, Height = size, Stretch = Stretch.Fill, IsHitTestVisible = false };

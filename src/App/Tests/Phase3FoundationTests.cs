@@ -170,6 +170,41 @@ public sealed class Phase3FoundationTests : IDisposable
     }
 
     [Fact]
+    public void LibraryIdentityUsesNameThenLabeledIdRegardlessOfSortOrFilter()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var first = Entry(1, 6, DifficultyRank.R1, .4f, .3f, "A", now, ReviewStatus.Unreviewed, []);
+        var second = Entry(2, 6, DifficultyRank.R1, .5f, .4f, "B", now, ReviewStatus.Unreviewed, []);
+        second.DisplayName = "111";
+        var snapshot = new LibraryIndexSnapshot { Entries = [first, second] };
+
+        var reversed = LibraryRepositoryIndex.Query(snapshot, new() { SortBy = LibrarySortField.LevelIndex, Descending = true });
+        var filtered = LibraryRepositoryIndex.Query(snapshot, new() { Search = "111" });
+
+        Assert.Same(second, reversed[0]);
+        Assert.Same(second, Assert.Single(filtered));
+        Assert.Equal("111", second.PrimaryName);
+        Assert.Equal("ID: level_002", second.SecondaryIdentity);
+        Assert.Equal(LevelDocument.Id(2), second.LevelId);
+    }
+
+    [Fact]
+    public void RenameChangesOnlyDisplayNameAndTxtIdentityKeepsBothValues()
+    {
+        var repo = Repo(); var saved = repo.Commit(Generate(2, 6, DifficultyRank.R1, 20260907), false);
+        var renamed = repo.RenameFile(LevelDocument.FileName(2), "111");
+        var reopened = Assert.Single(repo.ReadAll());
+        var exported = LevelTxtV1Mapper.Map(reopened);
+
+        Assert.Equal("level_002", saved.LevelId);
+        Assert.Equal(saved.LevelId, renamed.LevelId);
+        Assert.Equal(saved.LevelId, reopened.LevelId);
+        Assert.Equal("111", reopened.DisplayName);
+        Assert.Equal(reopened.LevelId, exported.LevelId);
+        Assert.Equal(reopened.DisplayName, exported.DisplayName);
+    }
+
+    [Fact]
     public void ManualDuplicateAndCorruptJsonRemainVisibleAsIndexConsistencyResults()
     {
         var repo = Repo(); var first = repo.Commit(Generate(1, 6, DifficultyRank.R1, 20260907), false);

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Security.Cryptography;
 using FarmDoku.Generator.Documents;
 using Meowdoku.Generation;
@@ -41,6 +42,8 @@ public sealed class LibraryIndexEntry
     public int LevelIndex { get; set; }
     public string LevelId { get; set; } = "";
     public string DisplayName { get; set; } = "";
+    [JsonIgnore] public string PrimaryName => DisplayName;
+    [JsonIgnore] public string SecondaryIdentity => "ID: " + LevelId;
     public int Width { get; set; }
     public int Height { get; set; }
     public DifficultyRank TargetDifficulty { get; set; }

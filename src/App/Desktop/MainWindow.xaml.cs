@@ -363,27 +363,37 @@ public sealed partial class MainWindow : Window
     {
         planPosition = row.Ordinal; fromPlan = true;
         if (row.Document != null) Show(row.Document, true);
-        else { ClearPreview(); fromPlan = true; PreviewTitle.Text = $"Level {row.Index} · {row.Size} × {row.Size} · {row.Tier}"; Details.Text = row.Status + "\n" + row.Detail;
+        else { ClearPreview(); fromPlan = true; PreviewTitle.Text = $"Request index {row.Index} · {row.Size} × {row.Size} · {row.Tier}"; Details.Text = row.Status + "\n" + row.Detail;
             if (row.FailedResult != null) { Board.Show(row.FailedResult.Data); Evidence.Text = DocumentCodec.EvidenceJson(row.FailedResult); } }
     }
-    private void ClearPreview() { selected = null; selectedLibraryFile = null; Board.Show(null); Details.Text = ""; Evidence.Text = ""; DisplayName.Text = ""; }
+    private void ClearPreview() { selected = null; selectedLibraryFile = null; Board.Show(null); Details.Text = ""; Details.Visibility = Visibility.Visible; DetailMetadata.Visibility = Visibility.Collapsed; DetailMetadata.ItemsSource = null; Evidence.Text = ""; DisplayName.Text = ""; PreviewIdentity.Text = ""; PreviewIdentity.Visibility = Visibility.Collapsed; }
     private void Show(LevelDocument d, bool isPlan)
     {
         if (d.IsIncompleteManual)
         {
             selected = d; fromPlan = isPlan; if (isPlan) selectedLibraryFile = null;
-            PreviewTitle.Text = $"{d.DisplayName} · {d.LevelId} · Incomplete"; Board.Show(null);
+            PreviewTitle.Text = d.DisplayName; PreviewIdentity.Text = "ID: " + d.LevelId; PreviewIdentity.Visibility = Visibility.Visible; Board.Show(null);
+            Details.Visibility = Visibility.Visible; DetailMetadata.Visibility = Visibility.Collapsed; DetailMetadata.ItemsSource = null;
             Details.Text = $"Incomplete Manual draft\nBoard {d.ManualDraft!.BoardSize} × {d.ManualDraft.BoardSize}\nOpen in Manual Designer to continue editing. This draft cannot play or export.\nRevision {d.Revision} · {d.ModifiedUtc.LocalDateTime:g}";
             DisplayName.Text = d.DisplayName; Evidence.Text = "No Full Check evidence — draft is incomplete.";
-            RenameControls.Visibility = isPlan ? Visibility.Collapsed : Visibility.Visible; EnableControls(RenameControls, !busy && !isPlan); return;
+            RenameControls.Visibility = isPlan ? Visibility.Collapsed : Visibility.Visible; EnableControls(RenameControls, !busy && !isPlan); DetailSplit.IsPaneOpen = true; return;
         }
-        selected = d; fromPlan = isPlan; if (isPlan) selectedLibraryFile = null; PreviewTitle.Text = $"{d.DisplayName} · {d.LevelId}"; Board.Show(d.GetData());
+        selected = d; fromPlan = isPlan; if (isPlan) selectedLibraryFile = null; PreviewTitle.Text = d.DisplayName; PreviewIdentity.Text = "ID: " + d.LevelId; PreviewIdentity.Visibility = Visibility.Visible; Board.Show(d.GetData());
         var b = d.GetData(); var evaluation = d.GetEvaluation(); var human = d.GetHumanSolve();
         var tags = d.Tags.Length == 0 ? "No tags" : string.Join(", ", d.Tags);
         var sourceEvidence = d.AuthoringSource == AuthoringSource.Auto
             ? $"{d.GetBlueprintFamily()}\nBlueprint {d.GetBlueprintId()}\nR4 {d.Result!.R4Analysis.Status} · advanced depth {d.Result.R4Analysis.AdvancedDependencyDepth}"
             : $"Manual evidence · checked {d.ManualEvidence!.CheckedUtc.LocalDateTime:g}";
-        Details.Text = $"Target {b.TargetDifficulty}  /  Actual {b.ActualDifficulty}\nSeed {b.Seed}\n{sourceEvidence}\nQuality {evaluation.QualityScore:F3} · Shape {evaluation.RegionShapeScore:F3} · Diversity {evaluation.DiversityScore:F3}\nSource {d.AuthoringSource} · Review {d.ReviewStatus}\nTags: {tags}\nHuman {human.Status} · {human.Trace.Count} steps\nRevision {d.Revision} · {d.ModifiedUtc.LocalDateTime:g}";
+        Details.Visibility = Visibility.Collapsed; DetailMetadata.Visibility = Visibility.Visible;
+        DetailMetadata.ItemsSource = new KeyValuePair<string, string>[]
+        {
+            new("Difficulty", $"{b.ActualDifficulty} (target {b.TargetDifficulty})"), new("Size", $"{b.BoardSize.x} × {b.BoardSize.y}"),
+            new("Source", d.AuthoringSource.ToString()), new("Seed", b.Seed.ToString()),
+            new("Quality", evaluation == null ? "Not evaluated" : $"{evaluation.QualityScore:F3}"), new("Shape", evaluation == null ? "Not evaluated" : $"{evaluation.RegionShapeScore:F3}"),
+            new("Diversity", evaluation == null ? "Not evaluated" : $"{evaluation.DiversityScore:F3}"), new("Review", d.ReviewStatus.ToString()),
+            new("Tags", tags), new("Evidence", sourceEvidence.Replace('\n', ' ')),
+            new("Human", human == null ? "Not evaluated" : $"{human.Status} · {human.Trace.Count} steps"), new("Revision", $"{d.Revision} · {d.ModifiedUtc.LocalDateTime:g}")
+        };
         DisplayName.Text = d.DisplayName; Evidence.Text = DocumentCodec.EvidenceJson(d.AuthoringSource == AuthoringSource.Auto ? d.Result! : d.ManualEvidence!);
         RenameControls.Visibility = isPlan ? Visibility.Collapsed : Visibility.Visible;
         EnableControls(RenameControls, !busy && !isPlan);
@@ -436,6 +446,7 @@ public sealed partial class MainWindow : Window
     {
         var soleFile = librarySelection.Count == 1 ? librarySelection.FileNames.Single() : null;
         RepositoryActions.Visibility = librarySelection.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        OpenDetailButton.Visibility = librarySelection.Count == 1 ? Visibility.Visible : Visibility.Collapsed;
         var soleLoaded = soleFile != null && selected != null && !fromPlan && soleFile.Equals(selectedLibraryFile, StringComparison.OrdinalIgnoreCase);
         EditSelectedButton.IsEnabled = soleLoaded;
         RenameControls.Visibility = soleLoaded ? Visibility.Visible : Visibility.Collapsed;
@@ -555,6 +566,7 @@ public sealed partial class MainWindow : Window
             "Analytics" => ("Analytics", "Inspect quality, diversity and repository integrity."),
             _ => ("Auto Generator", "Create batches of Farmdoku levels with repeatable settings.")
         };
+        UpdateResponsiveLayout();
         if (destination == "Manual") ManualDesigner.Focus(FocusState.Programmatic);
     }
     private void OpenDestination(object sender, RoutedEventArgs e)
@@ -591,7 +603,9 @@ public sealed partial class MainWindow : Window
         var wide = Root.ActualWidth >= 1400;
         var compact = Root.ActualWidth < 1100;
         PageSubtitle.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
-        DetailSplit.DisplayMode = wide ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
+        DetailSplit.DisplayMode = wide || LibraryPage.Visibility == Visibility.Visible && !compact ? SplitViewDisplayMode.Inline : SplitViewDisplayMode.Overlay;
+        DetailSplit.OpenPaneLength = LibraryPage.Visibility == Visibility.Visible && compact ? 390 : 380;
+        Board.Height = LibraryPage.Visibility == Visibility.Visible && compact ? 220 : 285;
         Navigation.PaneDisplayMode = wide ? NavigationViewPaneDisplayMode.Left : NavigationViewPaneDisplayMode.LeftCompact;
         Navigation.IsPaneOpen = wide;
         AutoSectionBar.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
@@ -609,8 +623,8 @@ public sealed partial class MainWindow : Window
             AutoPage.ColumnDefinitions[0].Width = new GridLength(300);
             AutoPage.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
         }
-        LibrarySectionBar.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
-        if (compact)
+        LibrarySectionBar.Visibility = wide ? Visibility.Collapsed : Visibility.Visible;
+        if (!wide)
         {
             var filters = librarySection == "Filters";
             LibraryFiltersPanel.Visibility = filters ? Visibility.Visible : Visibility.Collapsed;
@@ -621,7 +635,7 @@ public sealed partial class MainWindow : Window
         else
         {
             LibraryFiltersPanel.Visibility = LibraryLevelsPanel.Visibility = Visibility.Visible;
-            LibraryPage.ColumnDefinitions[0].Width = new GridLength(250);
+            LibraryPage.ColumnDefinitions[0].Width = new GridLength(290);
             LibraryPage.ColumnDefinitions[1].Width = new GridLength(1, GridUnitType.Star);
         }
         AnalyticsKpis.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
@@ -639,6 +653,7 @@ public sealed partial class MainWindow : Window
         Grid.SetColumn(IntegrityPanel, compact ? 0 : 1); Grid.SetRow(IntegrityPanel, compact ? 3 : 1);
     }
     private void CloseDetail(object sender, RoutedEventArgs e) => DetailSplit.IsPaneOpen = false;
+    private void OpenDetail(object sender, RoutedEventArgs e) { if (selected != null && librarySelection.Count == 1) DetailSplit.IsPaneOpen = true; }
     private async void EditSelectedManual(object sender, RoutedEventArgs e)
     {
         if (selected == null || fromPlan) { Info("Select a saved level in the Library first."); return; }
@@ -732,7 +747,8 @@ public sealed partial class MainWindow : Window
             var widthText = Value("--width"); var heightText = Value("--height");
             if (!int.TryParse(widthText, out var width) || !int.TryParse(heightText, out var height) || width <= 0 || height <= 0)
                 throw new ArgumentException($"--width and --height must be positive whole numbers (received '{widthText}' and '{heightText}').");
-            Workspace.Text = Path.Combine(Path.GetDirectoryName(output)!, "workspace");
+            var workspaceArgument = Array.IndexOf(args, "--workspace");
+            Workspace.Text = workspaceArgument >= 0 ? Path.GetFullPath(Value("--workspace")) : Path.Combine(Path.GetDirectoryName(output)!, "workspace");
             await Reload(); await ResizeClientAsync(width, height);
             var exactViewport = Math.Abs(Root.ActualWidth - width) <= 2 && Math.Abs(Root.ActualHeight - height) <= 2;
             Navigation.SelectedItem = screen switch
@@ -745,6 +761,20 @@ public sealed partial class MainWindow : Window
                 _ => throw new ArgumentException($"Unknown visual-check screen '{screen}'. Use Home, Auto, Library, Manual, or Analytics.")
             };
             if (screen == "manual") ManualDesigner.ConfigureResponsiveSmoke(10, false);
+            if (screen == "library")
+            {
+                var stateArgument = Array.IndexOf(args, "--library-state");
+                var state = stateArgument >= 0 ? Value("--library-state").ToLowerInvariant() : "none";
+                if (state is not ("none" or "selected" or "multi")) throw new ArgumentException($"Unknown Library visual-check state '{state}'.");
+                if (state != "none")
+                {
+                    if (filteredCatalog.Count < (state == "multi" ? 2 : 1)) throw new InvalidOperationException($"Library visual-check state '{state}' needs populated levels.");
+                    Library.SelectedItems.Add(filteredCatalog[0]);
+                    if (state == "multi") Library.SelectedItems.Add(filteredCatalog[1]);
+                    await Task.Delay(250);
+                }
+            }
+            await Task.Delay(200);
             var pixels = await CaptureAsync(Root, output);
             File.WriteAllText(result, $"PASS screen={screen}; requested={width}x{height}; actual={Root.ActualWidth:0.#}x{Root.ActualHeight:0.#}; exactViewport={exactViewport}; png={pixels.Width}x{pixels.Height}; output={output}");
         }

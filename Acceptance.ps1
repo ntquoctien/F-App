@@ -22,6 +22,13 @@ try {
     $env:DOTNET_ROOT = Join-Path $evidence 'no-installed-dotnet'
     $env:DOTNET_MULTILEVEL_LOOKUP = '0'
     for ($pass = 1; $pass -le 2; $pass++) {
+        if ($pass -eq 2) {
+            $reopenWorkspace = Join-Path $evidence 'ReopenWorkspace'
+            $reopenLevels = Join-Path $reopenWorkspace 'Levels'
+            New-Item -ItemType Directory -Path $reopenLevels | Out-Null
+            Copy-Item -LiteralPath (Join-Path $workspace 'Levels/Level_001.json') -Destination $reopenLevels
+            $workspace = $reopenWorkspace
+        }
         $arguments = '--smoke "' + $workspace + '" --exit'
         $process = Start-Process -FilePath $exe -ArgumentList $arguments -WorkingDirectory $copy -WindowStyle Hidden -PassThru
         if (!$process.WaitForExit(60000)) { throw "Smoke $pass timed out; PID $($process.Id) retained for diagnosis." }

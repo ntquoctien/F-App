@@ -1,0 +1,33 @@
+FARMDOKU GENERATOR - HƯỚNG DẪN SỬ DỤNG
+
+1. MỞ ỨNG DỤNG
+- Giải nén toàn bộ thư mục FarmdokuGenerator rồi chạy FarmDoku.Generator.exe.
+- Không di chuyển riêng file EXE ra khỏi các file và thư mục đi kèm.
+
+2. TẠO LEVEL TỰ ĐỘNG
+- Mở Auto Generator, chọn kích thước, độ khó và các thiết lập cần dùng.
+- Nhấn Preview Plan, sau đó Generate & Save. Level được lưu vào workspace đang chọn.
+
+3. THIẾT KẾ LEVEL THỦ CÔNG
+- Mở Manual Designer, tạo level, tô Region và đặt X Answer. Clue X là tùy chọn.
+- Chọn Level Difficulty: U là chưa gán; R1–R4 là độ khó do bạn quyết định.
+- Save Draft lưu bản nháp kể cả khi chưa hoàn tất hoặc độ khó vẫn là U.
+- Full Check kiểm tra level; độ khó gợi ý chỉ để tham khảo, không đổi lựa chọn của bạn.
+- Khi level hợp lệ và đã chọn R1–R4, nhấn Finalize để lưu level hoàn chỉnh.
+
+4. THƯ VIỆN LEVEL
+- Level Library hiển thị các level trong workspace đang chọn. Có thể tìm và lọc.
+- Chọn level để xem chi tiết; dùng Edit để mở trong Manual Designer, đổi tên tại phần chi tiết, hoặc Delete khi muốn xóa.
+
+5. THỐNG KÊ
+- Analytics hiển thị tổng quan level, độ khó, chất lượng, nguồn tạo và tình trạng dữ liệu trong workspace.
+
+6. THƯ MỤC LƯU LEVEL
+- Lần đầu sử dụng, level được lưu trong LevelSaving nằm cạnh FarmDoku.Generator.exe.
+- Có thể nhấn Change ở ô Workspace để chọn thư mục khác. Ứng dụng ghi nhớ lựa chọn đó cho lần mở sau.
+- Nếu workspace không truy cập được, hãy chọn một thư mục có quyền ghi khác.
+
+7. CẬP NHẬT ỨNG DỤNG
+- Giữ nguyên thư mục LevelSaving nếu muốn giữ các level đã lưu tại đó.
+- Chỉ thay các file ứng dụng từ bản mới; không xóa hoặc ghi đè nội dung LevelSaving.
+- Nếu bạn dùng workspace khác, giữ nguyên thư mục đó; ứng dụng tiếp tục dùng đường dẫn đã ghi nhớ.

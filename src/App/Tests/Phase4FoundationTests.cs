@@ -334,6 +334,37 @@ public sealed class Phase4FoundationTests : IDisposable
         Assert.Equal(source.Snapshot().XAnswers, resumed.XAnswers);
         Assert.Equal(source.Snapshot().ClueX, resumed.ClueX);
         Assert.Equal(source.Snapshot().RegionDisplayColors, resumed.RegionDisplayColors);
+        var renamed = Repo().RenameFile(LevelDocument.FileName(saved.LevelIndex), "Puzzle A");
+        Assert.Equal(saved.LevelId, renamed.LevelId);
+        Assert.Equal("Puzzle A", renamed.DisplayName);
+    }
+
+    [Fact]
+    public void DraftWithXAnswerOutsideFirstRowSavesAndReopens()
+    {
+        var draft = new ManualLevelDraft(5, "Draft X coordinates");
+        draft.ToggleXAnswer(6);
+        draft.ToggleClueX(6);
+
+        Repo().CommitManual(ManualLevelDocumentMapper.CreateIncompleteCandidate(draft.Snapshot()));
+        var reopened = ManualLevelDraft.FromDocument(Assert.Single(Repo().ReadAll()));
+
+        Assert.True(reopened.HasXAnswer(6));
+        Assert.True(reopened.HasClueX(6));
+    }
+
+    [Theory]
+    [InlineData(-1, 0)]
+    [InlineData(5, 0)]
+    [InlineData(0, -1)]
+    [InlineData(0, 5)]
+    public void PersistedDraftRejectsOutOfBoardXCoordinates(int row, int col)
+    {
+        var saved = Repo().CommitManual(ManualLevelDocumentMapper.CreateIncompleteCandidate(new ManualLevelDraft(5, "Coordinates").Snapshot()));
+        var node = JsonNode.Parse(DocumentCodec.Encode(saved))!.AsObject();
+        node["ManualDraft"]!["XAnswers"]!.AsArray().Add(new JsonObject { ["Row"] = row, ["Col"] = col });
+
+        Assert.Throws<InvalidDataException>(() => DocumentCodec.Decode(node.ToJsonString()));
     }
 
     [Fact]
@@ -345,6 +376,10 @@ public sealed class Phase4FoundationTests : IDisposable
 
         Assert.Equal(ManualCompletionStatus.Complete, promoted.ManualCompletionStatus);
         Assert.NotNull(promoted.ManualEvidence); Assert.Null(promoted.ManualDraft);
+        Assert.Equal(incomplete.LevelId, promoted.LevelId);
+        var renamed = Repo().RenameFile(LevelDocument.FileName(promoted.LevelIndex), "Finished puzzle");
+        Assert.Equal(promoted.LevelId, renamed.LevelId);
+        Assert.Equal("Finished puzzle", renamed.DisplayName);
     }
 
     [Fact]

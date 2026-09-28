@@ -9,5 +9,6 @@
     <ProjectReference Include="../../Core/MeowDoku.Core.csproj" />
     <Compile Include="../../Parity/Shared/ParityCorpus.cs" Link="ParityCorpus.cs" />
     <Compile Include="../../Parity/Shared/PortableIntegrationChecks.cs" Link="PortableIntegrationChecks.cs" />
+    <Compile Include="../Desktop/LocalPreferences.cs" Link="LocalPreferences.cs" />
   </ItemGroup>
 </Project>
