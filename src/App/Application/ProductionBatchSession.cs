@@ -141,7 +141,7 @@ public sealed class ProductionBatchSession : IAsyncDisposable
                     failure++; processed++; Emit("Save failed", new(row.Ordinal, RowStatus.SaveFailed, ex.Message, document)); continue;
                 }
                 signatures.Add(document.GetDuplicateSignature()); success++; processed++;
-                Emit("Saved", new(row.Ordinal, RowStatus.Generated, "Saved locally", document));
+                Emit("Saved", new(row.Ordinal, RowStatus.Generated, "Saved JSON and TXT in Levels", document));
             }
             state = !cancelled && failure > 0 && success == 0 ? BatchState.Failed : BatchState.Completed;
             Emit(cancelled ? "Cancelled — saved levels retained" : "Finished");

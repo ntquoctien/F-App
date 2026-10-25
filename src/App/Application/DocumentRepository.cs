@@ -142,6 +142,8 @@ public sealed class DocumentRepository : ILevelRepository
     private void Write(string path, LevelDocument document, bool replace)
     {
         var text = DocumentCodec.Encode(document);
+        var exportPath = Path.ChangeExtension(path, ".txt");
+        var exportText = document.IsIncompleteManual ? null : LevelTxtV1Serializer.Serialize(LevelTxtV1Mapper.Map(document));
         var temp = Path.Combine(LevelsFolder, "." + Guid.NewGuid().ToString("N") + ".tmp");
         try
         {
@@ -155,6 +157,8 @@ public sealed class DocumentRepository : ILevelRepository
             if (DocumentCodec.Encode(verified) != text) throw new IOException("Document readback differs from serialized data.");
             fault?.Invoke(WriteBoundary.BeforeReplace);
             if (replace) File.Replace(temp, path, null); else File.Move(temp, path, false);
+            if (exportText == null) File.Delete(exportPath);
+            else LevelTxtV1Exporter.Write(exportPath, document);
             // The verified bytes are now atomically visible. No fallible notification or index work follows here.
         }
         finally { if (File.Exists(temp)) File.Delete(temp); }
@@ -291,6 +295,7 @@ public sealed class DocumentRepository : ILevelRepository
             {
                 if (!all.Contains(index)) throw new IOException("Level no longer exists: " + index);
                 File.Delete(PathFor(index));
+                File.Delete(Path.ChangeExtension(PathFor(index), ".txt"));
             }
         }
     }
@@ -302,7 +307,11 @@ public sealed class DocumentRepository : ILevelRepository
         {
             using var lease = Lease();
             foreach (var name in requested) _ = ReadNamed(name);
-            foreach (var name in requested) File.Delete(Path.Combine(LevelsFolder, name));
+            foreach (var name in requested)
+            {
+                File.Delete(Path.Combine(LevelsFolder, name));
+                File.Delete(Path.Combine(LevelsFolder, Path.ChangeExtension(name, ".txt")));
+            }
         }
     }
     private string[] NormalizeFileNames(IEnumerable<string> fileNames)

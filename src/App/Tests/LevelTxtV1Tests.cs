@@ -38,7 +38,9 @@ public sealed class LevelTxtV1Tests : IDisposable
     {
         var source = Manual(withClue: false);
         using var json = JsonDocument.Parse(LevelTxtV1Serializer.Serialize(LevelTxtV1Mapper.Map(source)));
+        var path = Path.Combine(folder, "Levels", Path.ChangeExtension(LevelDocument.FileName(source.LevelIndex), ".txt"));
 
+        Assert.True(File.Exists(path));
         Assert.Equal(source.GetRegionDisplayColors(), json.RootElement.GetProperty("regionDisplayColors").EnumerateArray().Select(value => value.GetString()));
         Assert.Equal("#01020304", json.RootElement.GetProperty("regionDisplayColors")[0].GetString());
         Assert.Empty(json.RootElement.GetProperty("initialCats").EnumerateArray());
@@ -53,6 +55,21 @@ public sealed class LevelTxtV1Tests : IDisposable
         var bytes = File.ReadAllBytes(path);
         Assert.False(bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble));
         Assert.Equal(LevelTxtV1Serializer.Serialize(LevelTxtV1Mapper.Map(source)), File.ReadAllText(path, Encoding.UTF8));
+    }
+
+    [Fact]
+    public void RepositoryKeepsAutoTxtInSyncWithItsLevel()
+    {
+        var repository = new DocumentRepository(folder);
+        var saved = repository.Commit(Auto(), false);
+        var path = Path.ChangeExtension(Path.Combine(repository.LevelsFolder, LevelDocument.FileName(saved.LevelIndex)), ".txt");
+        Assert.Equal(LevelTxtV1Serializer.Serialize(LevelTxtV1Mapper.Map(saved)), File.ReadAllText(path, Encoding.UTF8));
+
+        var renamed = repository.Rename(saved.LevelIndex, "Renamed level");
+        Assert.Equal(renamed.DisplayName, JsonDocument.Parse(File.ReadAllText(path)).RootElement.GetProperty("displayName").GetString());
+
+        repository.Delete([saved.LevelIndex]);
+        Assert.False(File.Exists(path));
     }
 
     [Fact]

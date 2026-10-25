@@ -1064,7 +1064,7 @@ public sealed partial class ManualDesignerPanel : UserControl
     private void ShowError(Exception ex) { ShowNotification("Action could not complete", ex.Message, InfoBarSeverity.Error); LocalPreferences.Log(ex.ToString()); }
     private void ShowSaveSuccess(LevelDocument saved, string workspace)
     {
-        ShowNotification("Level saved successfully", $"{saved.DisplayName} (ID: {saved.LevelId}) · {Path.Combine(workspace, "Levels", LevelDocument.FileName(saved.LevelIndex))}", InfoBarSeverity.Success);
+        ShowNotification("Level saved successfully", $"{saved.DisplayName} (ID: {saved.LevelId}) · JSON and TXT in {Path.Combine(workspace, "Levels")}", InfoBarSeverity.Success);
     }
     private void ShowIncompleteDraftSaved(LevelDocument saved, string workspace)
     {
